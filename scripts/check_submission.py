@@ -145,6 +145,69 @@ def validate_c_solution(sol_path: Path, required_symbol: str, errors: list[str])
     if not re.search(rf"\b{re.escape(required_symbol)}\b", cleaned):
         errors.append(f"Required symbol '{required_symbol}' not found in solution.c")
 
+    if not errors:
+        validate_elf_symbols(sol_path, required_symbol, errors)
+
+
+ALLOWED_ELF_UNDEF_SYMBOLS = {
+    "malloc", "calloc", "realloc", "free", "posix_memalign", "aligned_alloc",
+    "memcpy", "memmove", "memset", "memcmp",
+    "sqrt", "sqrtf", "fabs", "fabsf", "fma", "fmaf",
+    "sin", "sinf", "cos", "cosf", "exp", "expf", "log", "logf",
+    "pow", "powf", "floor", "floorf", "ceil", "ceilf", "round", "roundf",
+    "__stack_chk_fail", "__assert_fail", "_GLOBAL_OFFSET_TABLE_",
+}
+
+
+def validate_elf_symbols(sol_path: Path, required_symbol: str, errors: list[str]) -> None:
+    import subprocess
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(prefix="strassen_obj_", suffix=".o", delete=False) as tmp:
+        obj_path = Path(tmp.name)
+
+    try:
+        comp = subprocess.run(
+            [
+                "cc", "-std=c17", "-O3", "-Wall", "-Wextra", "-Werror", "-fno-fast-math",
+                "-c", str(sol_path), "-o", str(obj_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if comp.returncode != 0:
+            errors.append(f"C17 compilation failed: {comp.stderr.strip()}")
+            return
+
+        nm = subprocess.run(
+            ["nm", "-P", str(obj_path)],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if nm.returncode != 0:
+            errors.append(f"ELF symbol inspection failed: {nm.stderr.strip()}")
+            return
+
+        defined_globals: set[str] = set()
+        for line in nm.stdout.splitlines():
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+            sym = parts[0].split("@", 1)[0]
+            sym_type = parts[1]
+            if sym_type == "T":
+                defined_globals.add(sym)
+            elif sym_type == "U":
+                if sym not in ALLOWED_ELF_UNDEF_SYMBOLS:
+                    errors.append(f"Forbidden undefined ELF external symbol '{sym}'")
+
+        if required_symbol not in defined_globals:
+            errors.append(f"Required global function symbol '{required_symbol}' not exported in object file")
+    finally:
+        obj_path.unlink(missing_ok=True)
+
 
 def validate_circuit_solution(sol_path: Path, errors: list[str]) -> None:
     raw = sol_path.read_bytes()

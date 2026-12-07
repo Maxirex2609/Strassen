@@ -87,8 +87,47 @@ def parse_callgrind_ir(cg_file: Path) -> int:
     return int(m.group(1))
 
 
+def run_sanitizer_verify(ch_dir: Path, sol_path: Path) -> None:
+    with tempfile.NamedTemporaryFile(prefix="strassen_asan_", delete=False) as tmp:
+        asan_bin = Path(tmp.name)
+
+    try:
+        rc, out, err = run_cmd(
+            [
+                "cc", "-std=c17", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-fno-fast-math",
+                "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
+                "harness.c", str(sol_path.resolve()), "-o", str(asan_bin), "-lm",
+            ],
+            cwd=ch_dir,
+            timeout_s=60,
+        )
+        if rc != 0:
+            raise RuntimeError(f"Sanitizer build failed:\n{out}\n{err}")
+
+        san_env = os.environ.copy()
+        san_env["ASAN_OPTIONS"] = "detect_leaks=0:halt_on_error=1"
+        san_env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=1"
+        proc = subprocess.run(
+            [str(asan_bin), "--mode=verify"],
+            cwd=str(ch_dir),
+            env=san_env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"ASan/UBSan verification failed:\n{proc.stdout}\n{proc.stderr}")
+        res = parse_last_json_line(proc.stdout)
+        if res.get("status") != "PASS":
+            raise RuntimeError(f"Sanitizer verify status not PASS: {res}")
+    finally:
+        asan_bin.unlink(missing_ok=True)
+
+
 def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
     ch_dir = ROOT / "challenges" / challenge
+
+    run_sanitizer_verify(ch_dir, sol_path)
 
     rc, out, err = run_cmd(
         ["make", "-s", "build", f"SOLUTION={sol_path.resolve()}"],
