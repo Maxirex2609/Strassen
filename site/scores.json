@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-07T13:26:57Z",
+  "challenges": {
+    "01-matmul-f32": {
+      "id": "01-matmul-f32",
+      "title": "Dense FP32 Matrix Multiplication",
+      "subtitle": "C = A x B (N = 256, IEEE-754 FP32)",
+      "domain": "Bare-Metal C / Cache & SIMD",
+      "language": "C17",
+      "primary_metric": "ir_count",
+      "primary_label": "Callgrind Ir",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/01-matmul-f32/SPEC.md"
+    },
+    "02-aes-sbox-circuit": {
+      "id": "02-aes-sbox-circuit",
+      "title": "NIST FIPS 197 AES S-Box Circuit",
+      "subtitle": "Straight-line Boolean DAG (256/256 exhaustive)",
+      "domain": "Cryptographic Circuit Complexity",
+      "language": "Circuit DSL",
+      "primary_metric": "gate_count",
+      "primary_label": "Total Gates",
+      "secondary_metric": "and_count",
+      "secondary_label": "Non-Linear (AND/OR)",
+      "tertiary_metric": "circuit_depth",
+      "tertiary_label": "Circuit Depth",
+      "spec_path": "challenges/02-aes-sbox-circuit/SPEC.md"
+    },
+    "03-pqc-ntt-mlkem": {
+      "id": "03-pqc-ntt-mlkem",
+      "title": "NIST FIPS 203 ML-KEM Forward NTT",
+      "subtitle": "n = 256, q = 3329 (1,000-vector batch)",
+      "domain": "Post-Quantum Cryptography",
+      "language": "C17",
+      "primary_metric": "ir_count",
+      "primary_label": "Callgrind Ir",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/03-pqc-ntt-mlkem/SPEC.md"
+    }
+  },
+  "entries": {
+    "01-matmul-f32": [
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "01-matmul-f32",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Naive C17 i-j-k triple loop baseline without cache tiling or SIMD.",
+        "repo_url": "",
+        "primary_metric": "ir_count",
+        "primary_value": 93196582,
+        "secondary_metric": "median_ns",
+        "secondary_value": 8252551,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 18944,
+        "metrics": {
+          "ir_count": 93196582,
+          "median_ns": 8252551,
+          "min_ns": 7962061,
+          "max_ns": 8747683,
+          "peak_rss_kb": 18944,
+          "gflops": 4.0659
+        },
+        "checksum": "402b410a68203aa2",
+        "solution_sha256": "ee18facec586a4e3ec583cb62d58e1a768a0aeb7781f7223fcaf0baa7350d764",
+        "receipt_sha256": "1f9ab73a45a35e8a7eedabbbfe22a54caeec45e9e1de23a845183befef008f7b",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-07T13:26:56Z",
+        "rank": 1,
+        "vs_baseline": 1.0
+      }
+    ],
+    "02-aes-sbox-circuit": [
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "02-aes-sbox-circuit",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical Algebraic Normal Form (ANF) over GF(2) without tower-field factoring.",
+        "repo_url": "",
+        "primary_metric": "gate_count",
+        "primary_value": 1252,
+        "secondary_metric": "and_count",
+        "secondary_value": 247,
+        "tertiary_metric": "circuit_depth",
+        "tertiary_value": 144,
+        "metrics": {
+          "gate_count": 1252,
+          "and_count": 247,
+          "xor_count": 1001,
+          "not_count": 4,
+          "circuit_depth": 144,
+          "and_depth": 6
+        },
+        "checksum": "daf78f747500ef3f",
+        "solution_sha256": "63aab3163e272e2191f73f74c5b721fea24df4fadfc2ef864d9707e4ee6143ed",
+        "receipt_sha256": "a45a9eaf7e3a002a9d639fdee866c8a3ff698348c0e3454a8fe031beacaa56c0",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-07T13:26:56Z",
+        "rank": 1,
+        "vs_baseline": 1.0
+      }
+    ],
+    "03-pqc-ntt-mlkem": [
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "03-pqc-ntt-mlkem",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Clean NIST FIPS 203 Algorithm 9 Cooley-Tukey NTT with scalar modulo reduction.",
+        "repo_url": "",
+        "primary_metric": "ir_count",
+        "primary_value": 40033000,
+        "secondary_metric": "median_ns",
+        "secondary_value": 2588019,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 18816,
+        "metrics": {
+          "ir_count": 40033000,
+          "median_ns": 2588019,
+          "min_ns": 2363986,
+          "max_ns": 3206321,
+          "peak_rss_kb": 18816,
+          "ns_per_ntt": 2588.02
+        },
+        "checksum": "7e84324288b93ab0",
+        "solution_sha256": "7252e87b8db735f83055cbed8276d2a76cad747c03847ed1ae1051ffd48979a8",
+        "receipt_sha256": "c612f1538f373e8611bf539c7468cf1e4fac73a45d6a92766a535d43093d046b",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-07T13:26:57Z",
+        "rank": 1,
+        "vs_baseline": 1.0
+      }
+    ]
+  }
+}

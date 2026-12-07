@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "02-aes-sbox-circuit",
+  "approach": "Canonical Algebraic Normal Form (ANF) over GF(2) without tower-field factoring.",
+  "repo_url": ""
+}

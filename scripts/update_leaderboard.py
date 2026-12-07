@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Update leaderboard/scores.json from verified receipt JSON files and render PR receipts."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SCORES = ROOT / "leaderboard" / "scores.json"
+SITE_SCORES = ROOT / "site" / "scores.json"
+
+CHALLENGE_META = {
+    "01-matmul-f32": {
+        "id": "01-matmul-f32",
+        "title": "Dense FP32 Matrix Multiplication",
+        "subtitle": "C = A x B (N = 256, IEEE-754 FP32)",
+        "domain": "Bare-Metal C / Cache & SIMD",
+        "language": "C17",
+        "primary_metric": "ir_count",
+        "primary_label": "Callgrind Ir",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/01-matmul-f32/SPEC.md",
+    },
+    "02-aes-sbox-circuit": {
+        "id": "02-aes-sbox-circuit",
+        "title": "NIST FIPS 197 AES S-Box Circuit",
+        "subtitle": "Straight-line Boolean DAG (256/256 exhaustive)",
+        "domain": "Cryptographic Circuit Complexity",
+        "language": "Circuit DSL",
+        "primary_metric": "gate_count",
+        "primary_label": "Total Gates",
+        "secondary_metric": "and_count",
+        "secondary_label": "Non-Linear (AND/OR)",
+        "tertiary_metric": "circuit_depth",
+        "tertiary_label": "Circuit Depth",
+        "spec_path": "challenges/02-aes-sbox-circuit/SPEC.md",
+    },
+    "03-pqc-ntt-mlkem": {
+        "id": "03-pqc-ntt-mlkem",
+        "title": "NIST FIPS 203 ML-KEM Forward NTT",
+        "subtitle": "n = 256, q = 3329 (1,000-vector batch)",
+        "domain": "Post-Quantum Cryptography",
+        "language": "C17",
+        "primary_metric": "ir_count",
+        "primary_label": "Callgrind Ir",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/03-pqc-ntt-mlkem/SPEC.md",
+    },
+}
+
+
+def load_scores(path: Path) -> dict:
+    if path.is_file() and path.stat().st_size > 0:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        data = {"schema_version": "1.0", "updated_at": "", "challenges": {}, "entries": {}}
+
+    data["schema_version"] = "1.0"
+    data["challenges"] = CHALLENGE_META
+    entries = data.setdefault("entries", {})
+    for cid in CHALLENGE_META:
+        entries.setdefault(cid, [])
+    return data
+
+
+def rerank_challenge(items: list[dict]) -> list[dict]:
+    baseline_val = None
+    for item in items:
+        if item["handle"] == "baseline":
+            baseline_val = item["primary_value"]
+            break
+
+    items.sort(
+        key=lambda e: (
+            e["primary_value"],
+            e["secondary_value"],
+            e["tertiary_value"],
+            e["handle"],
+        )
+    )
+
+    for idx, item in enumerate(items, start=1):
+        item["rank"] = idx
+        if baseline_val and item["primary_value"] > 0:
+            item["vs_baseline"] = round(baseline_val / item["primary_value"], 3)
+        else:
+            item["vs_baseline"] = 1.0
+    return items
+
+
+def format_pr_markdown(receipt: dict, scores: dict) -> str:
+    cid = receipt["challenge"]
+    meta = CHALLENGE_META[cid]
+    entries = scores["entries"].get(cid, [])
+    rank_str = "-"
+    vs_base = "1.000x"
+    for e in entries:
+        if e["handle"] == receipt["handle"]:
+            rank_str = f"#{e['rank']} / {len(entries)}"
+            vs_base = f"{e['vs_baseline']:.3f}x"
+            break
+
+    lines = [
+        f"### Strassen Verification Receipt — `{cid}`",
+        "",
+        f"- **Status:** `{receipt['status']}`",
+        f"- **Handle:** `{receipt['handle']}` ({receipt['author_type']} · {receipt['model_or_team']})",
+        f"- **Projected Rank:** `{rank_str}` ({vs_base} vs baseline)",
+        f"- **Runner:** `{receipt['runner']}`",
+        "",
+        "| Metric | Value |",
+        "| :--- | ---: |",
+        f"| **{meta['primary_label']}** (`{meta['primary_metric']}`) | `{receipt['primary_value']:,}` |",
+        f"| {meta['secondary_label']} (`{meta['secondary_metric']}`) | `{receipt['secondary_value']:,}` |",
+        f"| {meta['tertiary_label']} (`{meta['tertiary_metric']}`) | `{receipt['tertiary_value']:,}` |",
+        f"| Output Checksum | `{receipt['checksum']}` |",
+        f"| Solution SHA-256 | `{receipt['solution_sha256'][:16]}...` |",
+        f"| Receipt SHA-256 | `{receipt['receipt_sha256'][:16]}...` |",
+        "",
+        f"Approach: {receipt['approach']}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Update Strassen leaderboard from receipt JSONs.")
+    parser.add_argument("receipts", nargs="+", help="One or more receipt JSON files")
+    parser.add_argument("--scores", default=str(DEFAULT_SCORES), help="Path to leaderboard/scores.json")
+    parser.add_argument("--markdown-out", default=None, help="Optional path to write PR markdown receipt (for first receipt)")
+    parser.add_argument("--dry-run", action="store_true", help="Compute rank/markdown without modifying scores.json")
+    args = parser.parse_args()
+
+    scores_path = Path(args.scores)
+    scores = load_scores(scores_path)
+    loaded_receipts: list[dict] = []
+
+    for rpath in args.receipts:
+        receipt = json.loads(Path(rpath).read_text(encoding="utf-8"))
+        if receipt.get("status") != "VERIFIED":
+            print(f"ERROR: Refusing unverified receipt {rpath}", file=sys.stderr)
+            return 1
+        cid = receipt["challenge"]
+        if cid not in CHALLENGE_META:
+            print(f"ERROR: Unknown challenge '{cid}' in {rpath}", file=sys.stderr)
+            return 1
+
+        bucket = [e for e in scores["entries"][cid] if e["handle"] != receipt["handle"]]
+        bucket.append(receipt)
+        scores["entries"][cid] = rerank_challenge(bucket)
+        loaded_receipts.append(receipt)
+
+    scores["updated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    if args.markdown_out and loaded_receipts:
+        md = format_pr_markdown(loaded_receipts[0], scores)
+        Path(args.markdown_out).write_text(md, encoding="utf-8")
+
+    if not args.dry_run:
+        rendered = json.dumps(scores, indent=2) + "\n"
+        scores_path.parent.mkdir(parents=True, exist_ok=True)
+        scores_path.write_text(rendered, encoding="utf-8")
+        if SITE_SCORES.parent.is_dir():
+            SITE_SCORES.write_text(rendered, encoding="utf-8")
+
+    print(f"LEADERBOARD UPDATED ({len(loaded_receipts)} receipt(s), dry_run={args.dry_run})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

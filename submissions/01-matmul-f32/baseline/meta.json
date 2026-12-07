@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "01-matmul-f32",
+  "approach": "Naive C17 i-j-k triple loop baseline without cache tiling or SIMD.",
+  "repo_url": ""
+}

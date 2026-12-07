@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "03-pqc-ntt-mlkem",
+  "approach": "Clean NIST FIPS 203 Algorithm 9 Cooley-Tukey NTT with scalar modulo reduction.",
+  "repo_url": ""
+}

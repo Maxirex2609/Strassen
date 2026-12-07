@@ -1,0 +1,99 @@
+name: Verify Submission PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Toolchain (gcc, make, valgrind)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y build-essential valgrind
+
+      - name: Detect Submission & Enforce Path Guard
+        id: detect
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$BASE_REF" --depth=1
+          mapfile -t CHANGED < <(git diff --name-only "origin/$BASE_REF...HEAD")
+          if [ "${#CHANGED[@]}" -eq 0 ]; then
+            echo "ERROR: No changed files detected." >&2
+            exit 1
+          fi
+
+          SUB_DIR=$(python3 - "${CHANGED[@]}" << 'PY'
+          import sys
+          dirs = set()
+          for p in sys.argv[1:]:
+              parts = p.strip().split("/")
+              if len(parts) >= 4 and parts[0] == "submissions":
+                  dirs.add("/".join(parts[:3]))
+              else:
+                  print(f"ERROR: PR modified non-submission file: {p}", file=sys.stderr)
+                  sys.exit(1)
+          if len(dirs) != 1:
+              print(f"ERROR: PR must touch exactly one submission directory, found: {sorted(dirs)}", file=sys.stderr)
+              sys.exit(1)
+          print(next(iter(dirs)))
+          PY
+          )
+
+          echo "submission_dir=$SUB_DIR" >> "$GITHUB_OUTPUT"
+          echo "Detected submission: $SUB_DIR"
+          python3 scripts/check_submission.py "$SUB_DIR" --changed-files "${CHANGED[@]}"
+
+      - name: Verify Correctness & Benchmark (Callgrind Ir + Median Wall-Clock)
+        id: bench
+        run: |
+          set -euo pipefail
+          python3 scripts/run_benchmark.py "${{ steps.detect.outputs.submission_dir }}" -o /tmp/receipt.json
+          python3 scripts/update_leaderboard.py /tmp/receipt.json --dry-run --markdown-out /tmp/pr_receipt.md
+          echo "has_receipt=true" >> "$GITHUB_OUTPUT"
+          cat /tmp/pr_receipt.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post Verification Receipt to PR
+        if: steps.bench.outputs.has_receipt == 'true'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/pr_receipt.md', 'utf8');
+            const marker = '<!-- strassen-receipt -->';
+            const fullBody = `${marker}\n${body}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: fullBody,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: fullBody,
+              });
+            }
