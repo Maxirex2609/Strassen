@@ -281,6 +281,11 @@
     els.copyJoinBtn.addEventListener("click", () => {
       copyWithFeedback(els.copyJoinBtn, state.joinText);
     });
+    const heroBtn = document.getElementById("copy-hero-curl");
+    const heroCmd = document.getElementById("hero-curl-cmd");
+    if (heroBtn && heroCmd) {
+      heroBtn.addEventListener("click", () => copyWithFeedback(heroBtn, heroCmd.textContent));
+    }
   }
 
   async function init() {

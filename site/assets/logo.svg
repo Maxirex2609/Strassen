@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Strassen">
-  <rect width="32" height="32" fill="#001F5B"/>
-  <path fill="#FFFFFF" d="M7 3h7.5v3.5H7.5v14h7V24H7l-3-3V6l3-3z"/>
-  <path fill="#FFFFFF" d="M17.5 8H25l3 3v15l-3 3h-7.5v-3.5h7v-14h-7V8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Strassen">
+  <rect width="36" height="36" fill="#00225B"/>
+  <path fill="#FFFFFF" d="M8 4h7.5v3.5H11.5v14h4V25H8l-2.5-2.5v-16L8 4z"/>
+  <path fill="#FFFFFF" d="M20.5 11H28l2.5 2.5v16L28 32h-7.5v-3.5h4v-14h-4V11z"/>
 </svg>
