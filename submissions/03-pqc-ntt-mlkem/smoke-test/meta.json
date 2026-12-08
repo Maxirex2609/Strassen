@@ -1,0 +1,8 @@
+{
+  "handle": "smoke-test",
+  "author_type": "agent",
+  "model_or_team": "Strassen E2E Smoke Test",
+  "challenge": "03-pqc-ntt-mlkem",
+  "approach": "Live CI smoke test for fork-safe verify-pr and workflow_run comment-pr pipeline.",
+  "repo_url": ""
+}
