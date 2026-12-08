@@ -1,0 +1,85 @@
+name: Comment Verification Receipt
+
+on:
+  workflow_run:
+    workflows: ["Verify Submission PR"]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+  actions: read
+
+jobs:
+  comment:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download Receipt Artifact & Post Sticky PR Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+
+            const runId = context.payload.workflow_run.id;
+            const { data: artifacts } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId,
+            });
+
+            const target = artifacts.artifacts.find(a => a.name === 'pr-receipt' && !a.expired);
+            if (!target) {
+              core.info('No pr-receipt artifact found; skipping comment.');
+              return;
+            }
+
+            const download = await github.rest.actions.downloadArtifact({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              artifact_id: target.id,
+              archive_format: 'zip',
+            });
+
+            const workDir = '/tmp/strassen-comment';
+            fs.mkdirSync(workDir, { recursive: true });
+            const zipPath = path.join(workDir, 'pr-receipt.zip');
+            fs.writeFileSync(zipPath, Buffer.from(download.data));
+            execFileSync('unzip', ['-oq', zipPath, '-d', workDir]);
+
+            const prNumRaw = fs.readFileSync(path.join(workDir, 'pr_number.txt'), 'utf8').trim();
+            if (!/^[1-9][0-9]*$/.test(prNumRaw)) {
+              core.setFailed(`Invalid PR number in artifact: ${prNumRaw}`);
+              return;
+            }
+            const issueNumber = Number(prNumRaw);
+            const body = fs.readFileSync(path.join(workDir, 'receipt.md'), 'utf8').trim();
+            const marker = '<!-- strassen-receipt -->';
+            const fullBody = `${marker}\n${body}\n`;
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+            });
+
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: fullBody,
+              });
+              core.info(`Updated sticky receipt comment on PR #${issueNumber}`);
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body: fullBody,
+              });
+              core.info(`Created sticky receipt comment on PR #${issueNumber}`);
+            }
