@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "01-matmul-f32",
+  "approach": "64x64x64 L1 cache-blocked 4x16 register-tiled AVX2/FMA SGEMM microkernel with scalar edge handling.",
+  "repo_url": ""
+}

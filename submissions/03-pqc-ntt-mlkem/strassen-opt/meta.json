@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "03-pqc-ntt-mlkem",
+  "approach": "Signed Montgomery multiplication with lazy 7-layer butterfly reduction and branchless Barrett canonicalization.",
+  "repo_url": ""
+}

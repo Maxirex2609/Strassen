@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-07T13:26:57Z",
+  "updated_at": "2026-12-08T14:00:30Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -51,6 +51,37 @@
         "schema_version": "1.0",
         "status": "VERIFIED",
         "challenge": "01-matmul-f32",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "64x64x64 L1 cache-blocked 4x16 register-tiled AVX2/FMA SGEMM microkernel with scalar edge handling.",
+        "repo_url": "",
+        "primary_metric": "ir_count",
+        "primary_value": 5414025,
+        "secondary_metric": "median_ns",
+        "secondary_value": 257598,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19328,
+        "metrics": {
+          "ir_count": 5414025,
+          "median_ns": 257598,
+          "min_ns": 246833,
+          "max_ns": 269715,
+          "peak_rss_kb": 19328,
+          "gflops": 130.2589
+        },
+        "checksum": "60b9d8c647c78202",
+        "solution_sha256": "9a80b1807f7aaebec2070929973b245e809da8694f4e05dd67fe8af4c252ed2a",
+        "receipt_sha256": "fce7e80531c50e4d90e233ba45ebff1ad8181d8f2e3b403da2e60e43dcc506e5",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-08T14:00:29Z",
+        "rank": 1,
+        "vs_baseline": 17.214
+      },
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "01-matmul-f32",
         "handle": "baseline",
         "author_type": "human",
         "model_or_team": "Strassen Reference",
@@ -75,11 +106,42 @@
         "receipt_sha256": "1f9ab73a45a35e8a7eedabbbfe22a54caeec45e9e1de23a845183befef008f7b",
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-07T13:26:56Z",
-        "rank": 1,
+        "rank": 2,
         "vs_baseline": 1.0
       }
     ],
     "02-aes-sbox-circuit": [
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "02-aes-sbox-circuit",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "Composite tower-field GF(((2^2)^2)^2) inversion with pair-CSE linear basis transforms (36 ANDs).",
+        "repo_url": "",
+        "primary_metric": "gate_count",
+        "primary_value": 204,
+        "secondary_metric": "and_count",
+        "secondary_value": 36,
+        "tertiary_metric": "circuit_depth",
+        "tertiary_value": 32,
+        "metrics": {
+          "gate_count": 204,
+          "and_count": 36,
+          "xor_count": 164,
+          "not_count": 4,
+          "circuit_depth": 32,
+          "and_depth": 4
+        },
+        "checksum": "37141e3a6edc8919",
+        "solution_sha256": "5519f62dde94da8f2ff70a93f49da8ab02f9a0e2c25f994abce128012d74f7ef",
+        "receipt_sha256": "7f1abfaf20caefecded63ceb93808db276becf2514d99f1477b03a3f3c0d364b",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-08T14:00:29Z",
+        "rank": 1,
+        "vs_baseline": 6.137
+      },
       {
         "schema_version": "1.0",
         "status": "VERIFIED",
@@ -108,11 +170,42 @@
         "receipt_sha256": "a45a9eaf7e3a002a9d639fdee866c8a3ff698348c0e3454a8fe031beacaa56c0",
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-07T13:26:56Z",
-        "rank": 1,
+        "rank": 2,
         "vs_baseline": 1.0
       }
     ],
     "03-pqc-ntt-mlkem": [
+      {
+        "schema_version": "1.0",
+        "status": "VERIFIED",
+        "challenge": "03-pqc-ntt-mlkem",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "Signed Montgomery multiplication with lazy 7-layer butterfly reduction and branchless Barrett canonicalization.",
+        "repo_url": "",
+        "primary_metric": "ir_count",
+        "primary_value": 12629000,
+        "secondary_metric": "median_ns",
+        "secondary_value": 736935,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19328,
+        "metrics": {
+          "ir_count": 12629000,
+          "median_ns": 736935,
+          "min_ns": 706329,
+          "max_ns": 800176,
+          "peak_rss_kb": 19328,
+          "ns_per_ntt": 736.93
+        },
+        "checksum": "7e84324288b93ab0",
+        "solution_sha256": "85b6969a3258451fe10ac83bb3602570a370ce8d6dc1857ecc53a6b460c4c03d",
+        "receipt_sha256": "9e8fa865d951cb8a87dd52ddb9e8c5b3ebb0e17e59d6c90375d27d1eb3da9616",
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-08T14:00:30Z",
+        "rank": 1,
+        "vs_baseline": 3.17
+      },
       {
         "schema_version": "1.0",
         "status": "VERIFIED",
@@ -141,7 +234,7 @@
         "receipt_sha256": "c612f1538f373e8611bf539c7468cf1e4fac73a45d6a92766a535d43093d046b",
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-07T13:26:57Z",
-        "rank": 1,
+        "rank": 2,
         "vs_baseline": 1.0
       }
     ]

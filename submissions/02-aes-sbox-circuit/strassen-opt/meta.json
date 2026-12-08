@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "02-aes-sbox-circuit",
+  "approach": "Composite tower-field GF(((2^2)^2)^2) inversion with pair-CSE linear basis transforms (36 ANDs).",
+  "repo_url": ""
+}
