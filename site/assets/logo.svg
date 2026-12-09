@@ -1,5 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Strassen">
-  <rect width="36" height="36" fill="#00225B"/>
-  <path fill="#FFFFFF" d="M8 4h7.5v3.5H11.5v14h4V25H8l-2.5-2.5v-16L8 4z"/>
-  <path fill="#FFFFFF" d="M20.5 11H28l2.5 2.5v16L28 32h-7.5v-3.5h4v-14h-4V11z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 748 164" width="748" height="164" fill="none">
+  <defs>
+    <!-- Single canonical lowercase 's' glyph reused identically for both s's -->
+    <path id="glyph-s" d="M 16 0 H 60 L 51 13 H 18 C 14.5 13 13 14.8 13 17.5 C 13 20.5 15 22 20 23.2 L 42 28.4 C 54.5 31.3 60 37.5 60 47.5 C 60 58.8 51.5 66 38.5 66 H 0 L 9 53 H 38 C 42.5 53 45 51 45 47.8 C 45 44.6 42.8 43 37.5 41.8 L 16 36.7 C 4.2 33.9 0 27.6 0 18 C 0 7.2 7.5 0 16 0 Z"/>
+  </defs>
+
+  <g fill="#0284C7">
+    <!-- Left offset chamfered bracket [ -->
+    <path d="M 17 1 H 55 V 22 H 23 V 103 H 55 V 124 H 17 L 1 108 V 17 L 17 1 Z"/>
+
+    <!-- Right offset chamfered bracket ] -->
+    <path d="M 69 39 H 107 L 123 55 V 146 L 107 162 H 69 V 141 H 101 V 60 H 69 V 39 Z"/>
+
+    <!-- Capital S (cap-top y=39, baseline y=124) -->
+    <path d="M 180 39 H 234 L 224 53 H 182 C 176.5 53 174 56 174 60.5 C 174 65 177 67.5 184 69.2 L 212 76 C 227.5 79.8 234 88 234 100.5 C 234 114.5 223.5 124 207 124 H 158 L 168 110 H 206 C 212.5 110 216 107 216 101.5 C 216 96.5 212.5 94 205 92.2 L 178 85.7 C 163.5 82.2 158 74 158 61.5 C 158 48 167.5 39 180 39 Z"/>
+
+    <!-- Lowercase t -->
+    <path d="M 248 43 H 263 V 59 H 296 L 287 72 H 263 V 103 C 263 108.5 266 111 271.5 111 H 296 L 288 124 H 269 C 255.5 124 248 116.5 248 103.5 V 43 Z"/>
+
+    <!-- Lowercase r -->
+    <path d="M 310 59 H 358 L 349 72 H 331 C 327.5 72 325 74.5 325 78.5 V 124 H 310 V 59 Z"/>
+
+    <!-- Lowercase a -->
+    <path fill-rule="evenodd" d="M 378 59 H 412 C 425.5 59 434 67.5 434 81 V 124 H 386 C 373.5 124 366 116.5 366 105.5 C 366 94 374 87 388 87 H 419 V 81.5 C 419 75.5 415.5 72 409.5 72 H 370 L 378 59 Z M 389 98.5 C 383.5 98.5 380.5 101 380.5 105.2 C 380.5 109.5 383.5 112 389 112 H 419 V 98.5 H 389 Z"/>
+
+    <!-- First lowercase s (x=450..510) -->
+    <use href="#glyph-s" x="450" y="59"/>
+
+    <!-- Second lowercase s (x=527..587, clean 17-unit channel between the two s's) -->
+    <use href="#glyph-s" x="527" y="59"/>
+
+    <!-- Lowercase e -->
+    <path fill-rule="evenodd" d="M 624 59 H 644 C 657.5 59 666 67.5 666 81 V 96 H 617 V 102 C 617 108 620.5 111 627 111 H 665 L 656 124 H 624 C 610.5 124 602 115.5 602 102 V 81 C 602 67.5 610.5 59 624 59 Z M 625 71.5 C 619.5 71.5 617 74.5 617 80.5 V 85 H 651 V 80.5 C 651 74.5 648.5 71.5 643 71.5 H 625 Z"/>
+
+    <!-- Lowercase n -->
+    <path d="M 688 59 H 724 C 737.5 59 746 67.5 746 81 V 124 H 731 V 81.5 C 731 75.5 727.5 72 721.5 72 H 697 V 124 H 682 V 65 L 688 59 Z"/>
+  </g>
 </svg>

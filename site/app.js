@@ -1,44 +1,77 @@
 (function () {
   "use strict";
 
-  const state = {
+  var REPO_URL = "https://github.com/Maxirex2609/Strassen";
+
+  var SVG_CHEVRON =
+    '<svg class="row-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</svg>";
+
+  var SVG_SHIELD =
+    '<svg class="ico-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
+    '<path d="M10 2.5L16 5V9.5C16 13.4 13.45 16.65 10 17.75C6.55 16.65 4 13.4 4 9.5V5L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M7.5 10.2L9.2 11.9L12.7 8.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</svg>";
+
+  var CHALLENGE_UI = {
+    "01-matmul-f32": {
+      pill: "MatMul FP32",
+      descHtml: "Dense 256&times;256 single-precision matrix multiplication (C = A &times; B).",
+      abi: "void strassen_matmul_f32(size_t n, const float * restrict A, const float * restrict B, float * restrict C)",
+    },
+    "02-aes-sbox-circuit": {
+      pill: "AES S-Box",
+      descHtml: "NIST FIPS 197 straight-line Boolean circuit over GF(2<sup>8</sup>) verified across all 256 inputs.",
+      abi: "256-vector Boolean SSA DAG",
+    },
+    "03-pqc-ntt-mlkem": {
+      pill: "ML-KEM NTT",
+      descHtml: "NIST FIPS 203 ML-KEM forward NTT over Z<sub>3329</sub> across 1,000 back-to-back transforms.",
+      abi: "void strassen_mlkem_ntt(int16_t a[256])",
+    },
+    "04-keccak-f1600": {
+      pill: "Keccak-f[1600]",
+      descHtml: "NIST FIPS 202 24-round 1600-bit sponge permutation across 1,000 back-to-back states.",
+      abi: "void strassen_keccak_f1600(uint64_t state[25])",
+    },
+  };
+
+  var state = {
     data: null,
     activeChallenge: "01-matmul-f32",
-    authorFilter: "all",
-    searchQuery: "",
-    sortKey: "primary_value",
-    sortAsc: true,
     joinText: "",
   };
 
-  const els = {
-    kpiChallenges: document.getElementById("kpi-challenges"),
-    kpiEntries: document.getElementById("kpi-entries"),
-    kpiBreakdown: document.getElementById("kpi-breakdown"),
-    kpiUpdated: document.getElementById("kpi-updated"),
-    kpiRunner: document.getElementById("kpi-runner"),
+  var els = {
     tabs: document.getElementById("challenge-tabs"),
-    activeTitle: document.getElementById("active-title"),
-    activeSubtitle: document.getElementById("active-subtitle"),
-    thPrimary: document.getElementById("th-primary"),
-    thSecondary: document.getElementById("th-secondary"),
-    thTertiary: document.getElementById("th-tertiary"),
+    challengeDesc: document.getElementById("challenge-desc"),
+    challengeAbi: document.getElementById("challenge-abi"),
+    challengeSpecLink: document.getElementById("challenge-spec-link"),
+    thScore: document.getElementById("th-score"),
     tbody: document.getElementById("scoreboard-body"),
-    authorFilters: document.getElementById("author-filters"),
-    searchInput: document.getElementById("search-input"),
-    joinPreview: document.getElementById("join-preview"),
-    copyCliBtn: document.getElementById("copy-cli-btn"),
-    copyJoinBtn: document.getElementById("copy-join-btn"),
-    cliCommands: document.getElementById("cli-commands"),
+    footerMeta: document.getElementById("footer-meta"),
     drawer: document.getElementById("receipt-drawer"),
     drawerTitle: document.getElementById("drawer-title"),
     drawerSubtitle: document.getElementById("drawer-subtitle"),
     drawerBody: document.getElementById("drawer-body"),
     drawerClose: document.getElementById("drawer-close"),
+    submitModal: document.getElementById("submit-modal"),
+    submitModalClose: document.getElementById("submit-modal-close"),
+    joinPreview: document.getElementById("join-preview"),
+    copyJoinBtn: document.getElementById("copy-join-btn"),
+    copyHeroCurl: document.getElementById("copy-hero-curl"),
+    heroCurlCmd: document.getElementById("hero-curl-cmd"),
+    copyVerifyCmd: document.getElementById("copy-verify-cmd"),
+    modalVerifyCmd: document.getElementById("modal-verify-cmd"),
+    heroSubmitBtn: document.getElementById("hero-submit-btn"),
+    navSubmit: document.getElementById("nav-submit"),
+    navArena: document.getElementById("nav-arena"),
+    navBrand: document.getElementById("nav-brand"),
   };
 
   function esc(str) {
-    return String(str ?? "")
+    return String(str === null || str === undefined ? "" : str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -47,149 +80,145 @@
   }
 
   function fmtInt(n) {
-    if (typeof n !== "number" || !Number.isFinite(n)) return "—";
+    if (typeof n !== "number" || !isFinite(n)) return "&mdash;";
     return n.toLocaleString("en-US");
   }
 
-  function fmtCompact(n) {
-    if (typeof n !== "number" || !Number.isFinite(n)) return "—";
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
-    return String(n);
+  function fmtNs(ns) {
+    if (typeof ns !== "number" || !isFinite(ns)) return "&mdash;";
+    if (ns >= 1e6) return (ns / 1e6).toFixed(2) + " ms";
+    if (ns >= 1e3) return (ns / 1e3).toFixed(1) + " &micro;s";
+    return fmtInt(ns) + " ns";
   }
 
-  function fmtMetric(metricName, value) {
-    if (typeof value !== "number" || !Number.isFinite(value)) return "—";
-    if (metricName === "median_ns") {
-      if (value >= 1e6) return (value / 1e6).toFixed(2) + " ms";
-      if (value >= 1e3) return (value / 1e3).toFixed(1) + " us";
-      return value + " ns";
-    }
-    return fmtInt(value);
+  function shortHash(h) {
+    if (!h || h.length <= 20) return esc(h || "-");
+    return esc(h.slice(0, 12) + "..." + h.slice(-8));
   }
 
-  function renderOverview() {
-    const challenges = Object.keys(state.data.challenges || {});
-    let total = 0;
-    const counts = { agent: 0, human: 0, hybrid: 0 };
-    let latestRunner = "Linux-x86_64";
+  function copyWithFeedback(btn, text) {
+    var labelEl = btn.querySelector(".btn-label") || btn;
+    var orig = labelEl.textContent;
+    var done = function () {
+      labelEl.textContent = "Copied";
+      btn.classList.add("copied");
+      setTimeout(function () {
+        labelEl.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1300);
+    };
 
-    for (const cid of challenges) {
-      const list = state.data.entries[cid] || [];
-      total += list.length;
-      for (const e of list) {
-        if (counts[e.author_type] !== undefined) counts[e.author_type]++;
-        if (e.runner) latestRunner = e.runner;
-      }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+      return;
     }
 
-    els.kpiChallenges.textContent = String(challenges.length);
-    els.kpiEntries.textContent = String(total);
-    els.kpiBreakdown.textContent =
-      counts.agent + " agent · " + counts.human + " human · " + counts.hybrid + " hybrid";
-    els.kpiUpdated.textContent = (state.data.updated_at || "—").replace("T", " ").replace("Z", " UTC");
-    els.kpiRunner.textContent = "Runner: " + latestRunner;
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {
+      // ignore fallback errors
+    }
+    done();
   }
 
   function renderTabs() {
-    const challenges = Object.values(state.data.challenges || {});
+    var challenges = Object.values(state.data.challenges || {});
     els.tabs.innerHTML = challenges
-      .map((ch) => {
-        const count = (state.data.entries[ch.id] || []).length;
-        const active = ch.id === state.activeChallenge ? " active" : "";
+      .map(function (ch) {
+        var ui = CHALLENGE_UI[ch.id] || {};
+        var label = ui.pill || ch.title || ch.id;
+        var isActive = ch.id === state.activeChallenge;
         return (
-          '<button class="tab-btn' + active + '" data-challenge="' + esc(ch.id) + '" role="tab" type="button">' +
-            '<div class="tab-top">' +
-              '<span class="tab-id mono">' + esc(ch.id) + '</span>' +
-              '<span class="tab-lang mono">' + esc(ch.language) + ' · ' + count + '</span>' +
-            '</div>' +
-            '<div class="tab-title">' + esc(ch.title) + '</div>' +
-            '<div class="tab-meta">' + esc(ch.domain) + '</div>' +
-          '</button>'
+          '<button type="button" role="tab" aria-selected="' +
+          (isActive ? "true" : "false") +
+          '" class="pill-tab' +
+          (isActive ? " active" : "") +
+          '" data-challenge="' +
+          esc(ch.id) +
+          '">' +
+          esc(label) +
+          "</button>"
         );
       })
       .join("");
   }
 
-  function renderTable() {
-    const meta = state.data.challenges[state.activeChallenge];
+  function renderChallengeView() {
+    var meta = state.data.challenges[state.activeChallenge];
     if (!meta) return;
 
-    const formulaHint =
-      meta.primary_metric === "weighted_cost"
-        ? " · Weighted Cost = Ir + 10·L1m + 100·LLm (lower is better)"
-        : " · Primary: " + meta.primary_label + " (lower is better)";
+    var ui = CHALLENGE_UI[state.activeChallenge] || {};
+    if (ui.descHtml) {
+      els.challengeDesc.innerHTML = ui.descHtml;
+    } else {
+      els.challengeDesc.textContent = meta.subtitle || meta.title;
+    }
+    els.challengeAbi.textContent = ui.abi || meta.language;
+    els.challengeSpecLink.href = REPO_URL + "/blob/main/" + (meta.spec_path || "README.md");
 
-    els.activeTitle.textContent = meta.title;
-    els.activeSubtitle.textContent = meta.subtitle + formulaHint;
+    var isWeighted = meta.primary_metric === "weighted_cost";
+    els.thScore.textContent = isWeighted ? "Score" : "Gate Count";
 
-    const arrow = state.sortAsc ? " ▲" : " ▼";
-    els.thPrimary.textContent = meta.primary_label + (state.sortKey === "primary_value" ? arrow : "");
-    els.thSecondary.textContent = meta.secondary_label + (state.sortKey === "secondary_value" ? arrow : "");
-    els.thTertiary.textContent = meta.tertiary_label + (state.sortKey === "tertiary_value" ? arrow : "");
+    var entries = (state.data.entries[state.activeChallenge] || [])
+      .slice()
+      .sort(function (a, b) {
+        return a.rank - b.rank;
+      });
 
-    const raw = (state.data.entries[state.activeChallenge] || []).slice();
-    const q = state.searchQuery.trim().toLowerCase();
-
-    const filtered = raw.filter((e) => {
-      if (state.authorFilter !== "all" && e.author_type !== state.authorFilter) return false;
-      if (!q) return true;
-      const hay = (e.handle + " " + e.model_or_team + " " + e.approach).toLowerCase();
-      return hay.includes(q);
-    });
-
-    filtered.sort((a, b) => {
-      const av = a[state.sortKey];
-      const bv = b[state.sortKey];
-      const diff = av === bv ? a.rank - b.rank : av - bv;
-      return state.sortAsc ? diff : -diff;
-    });
-
-    if (filtered.length === 0) {
-      els.tbody.innerHTML = '<tr><td colspan="10" class="empty-row mono">No matching verified submissions.</td></tr>';
+    if (entries.length === 0) {
+      els.tbody.innerHTML =
+        '<tr><td colspan="5" class="table-empty">No verified submissions yet.</td></tr>';
       return;
     }
 
-    els.tbody.innerHTML = filtered
-      .map((e) => {
-        const rankCls = e.rank === 1 ? "rank-cell mono rank-1" : "rank-cell mono";
-        const typeCls = "badge badge-" + esc(e.author_type);
-        const statusCls = e.status === "VERIFIED" ? "badge badge-verified" : "badge badge-rejected";
-        const speedup = typeof e.vs_baseline === "number" ? e.vs_baseline.toFixed(3) + "x" : "1.000x";
-
-        let primarySub = "";
-        if (meta.primary_metric === "weighted_cost" && e.metrics && typeof e.metrics.ir === "number") {
-          primarySub =
-            '<div class="handle-sub mono">Ir ' +
-            esc(fmtCompact(e.metrics.ir)) +
-            " · L1 " +
-            esc(fmtCompact(e.metrics.l1_misses)) +
-            " · LL " +
-            esc(fmtCompact(e.metrics.ll_misses)) +
-            "</div>";
-        }
+    els.tbody.innerHTML = entries
+      .map(function (e) {
+        var rankCls = e.rank === 1 ? "rank-badge mono rank-1" : "rank-badge mono";
+        var unitLabel = isWeighted ? "weighted cost" : "gates";
+        var ratio = typeof e.vs_baseline === "number" ? e.vs_baseline : 1.0;
+        var isBaseline = ratio <= 1.0001;
+        var speedupText = ratio.toFixed(2) + "x";
+        var speedupCls = isBaseline ? "speedup-val mono baseline" : "speedup-val mono";
+        var statusHtml =
+          e.constant_time === "PASS"
+            ? '<span class="status-dot" aria-hidden="true"></span>Verified &middot; CT'
+            : '<span class="status-dot" aria-hidden="true"></span>Verified';
 
         return (
-          "<tr>" +
-            '<td class="' + rankCls + '">#' + esc(e.rank) + "</td>" +
-            "<td>" +
-              '<div class="handle-primary mono">' + esc(e.handle) + "</div>" +
-              '<div class="handle-sub">' + esc(e.model_or_team) + "</div>" +
-            "</td>" +
-            '<td><span class="' + typeCls + '">' + esc(e.author_type) + "</span></td>" +
-            '<td class="num mono"><div style="font-weight:600;">' +
-              esc(fmtMetric(meta.primary_metric, e.primary_value)) +
-            "</div>" + primarySub + "</td>" +
-            '<td class="num mono">' + esc(fmtMetric(meta.secondary_metric, e.secondary_value)) + "</td>" +
-            '<td class="num mono">' + esc(fmtMetric(meta.tertiary_metric, e.tertiary_value)) + "</td>" +
-            '<td class="num mono">' + esc(speedup) + "</td>" +
-            '<td class="approach-cell">' + esc(e.approach) + "</td>" +
-            '<td><span class="' + statusCls + ' mono">' + esc(e.constant_time === "PASS" ? e.status + " · CT" : e.status) + "</span></td>" +
-            '<td class="num">' +
-              '<button class="receipt-btn" data-handle="' + esc(e.handle) + '" type="button">' +
-                esc((e.receipt_sha256 || "").slice(0, 10)) +
-              "</button>" +
-            "</td>" +
+          '<tr class="entry-row" tabindex="0" data-handle="' +
+          esc(e.handle) +
+          '" aria-label="View verified receipt for ' +
+          esc(e.handle) +
+          '">' +
+          '<td><span class="' + rankCls + '">#' + esc(e.rank) + "</span></td>" +
+          "<td>" +
+            '<div class="contrib-cell">' +
+              '<div class="contrib-top">' +
+                '<span class="contrib-handle mono">' + esc(e.handle) + "</span>" +
+                '<span class="type-pill">' + esc(e.author_type) + "</span>" +
+              "</div>" +
+              '<span class="contrib-team">' + esc(e.model_or_team) + "</span>" +
+            "</div>" +
+          "</td>" +
+          '<td class="num">' +
+            '<span class="score-main mono">' + fmtInt(e.primary_value) + "</span>" +
+            '<span class="score-unit">' + esc(unitLabel) + "</span>" +
+          "</td>" +
+          '<td class="num"><span class="' + speedupCls + '">' + esc(speedupText) + "</span></td>" +
+          '<td class="num">' +
+            '<div class="status-wrap">' +
+              '<span class="status-pill">' + statusHtml + "</span>" +
+              SVG_CHEVRON +
+            "</div>" +
+          "</td>" +
           "</tr>"
         );
       })
@@ -197,66 +226,142 @@
   }
 
   function openReceipt(handle) {
-    const entries = state.data.entries[state.activeChallenge] || [];
-    const entry = entries.find((e) => e.handle === handle);
+    var entries = state.data.entries[state.activeChallenge] || [];
+    var entry = entries.find(function (e) {
+      return e.handle === handle;
+    });
     if (!entry) return;
 
-    const meta = state.data.challenges[state.activeChallenge];
-    const m = entry.metrics || {};
-    const tc = entry.toolchain || {};
+    var meta = state.data.challenges[state.activeChallenge];
+    var ui = CHALLENGE_UI[state.activeChallenge] || {};
+    var m = entry.metrics || {};
+    var tc = entry.toolchain || {};
+    var ratio = typeof entry.vs_baseline === "number" ? entry.vs_baseline.toFixed(2) + "x" : "1.00x";
+    var isWeighted = meta.primary_metric === "weighted_cost";
 
-    els.drawerTitle.textContent = entry.handle + " — #" + entry.rank + " Verified Receipt";
-    els.drawerSubtitle.textContent = entry.challenge + " · schema v" + (entry.schema_version || "1.0") + " · " + entry.verified_at;
+    els.drawerTitle.textContent = entry.handle;
+    els.drawerSubtitle.innerHTML =
+      esc(ui.pill || entry.challenge) + " &middot; Rank #" + esc(entry.rank);
 
-    let cacheSection = "";
-    if (meta.primary_metric === "weighted_cost" && typeof m.weighted_cost === "number") {
-      cacheSection =
-        '<div class="kpi-label" style="margin-bottom:8px;">Cache-Weighted Callgrind Cost Breakdown</div>' +
-        '<table class="kv-table">' +
-          '<tr><th>Weighted Cost</th><td class="mono" style="font-weight:600;">' + esc(fmtInt(m.weighted_cost)) + '</td></tr>' +
-          '<tr><th>Instructions (Ir)</th><td class="mono">' + esc(fmtInt(m.ir)) + ' (x1)</td></tr>' +
-          '<tr><th>L1 Misses (I1mr + D1mr + D1mw)</th><td class="mono">' +
-            esc(fmtInt(m.l1_misses)) + ' (x10 = ' + esc(fmtInt(m.l1_misses * 10)) + ')' +
-            ' [' + esc(fmtInt(m.i1mr)) + ' / ' + esc(fmtInt(m.d1mr)) + ' / ' + esc(fmtInt(m.d1mw)) + ']</td></tr>' +
-          '<tr><th>LL Misses (ILmr + DLmr + DLmw)</th><td class="mono">' +
-            esc(fmtInt(m.ll_misses)) + ' (x100 = ' + esc(fmtInt(m.ll_misses * 100)) + ')' +
-            ' [' + esc(fmtInt(m.ilmr)) + ' / ' + esc(fmtInt(m.dlmr)) + ' / ' + esc(fmtInt(m.dlmw)) + ']</td></tr>' +
-        "</table>";
+    var ctBanner =
+      entry.constant_time === "PASS"
+        ? '<div class="ct-banner">' +
+          SVG_SHIELD +
+          "<span>Constant-Time Gate: PASS (Valgrind Memcheck)</span>" +
+          "</div>"
+        : "";
+
+    var perfRows = "";
+    if (isWeighted) {
+      perfRows =
+        '<tr><th>Weighted Cost</th><td class="mono"><strong>' + fmtInt(m.weighted_cost) + "</strong></td></tr>" +
+        '<tr><th>Instructions (Ir)</th><td class="mono">' + fmtInt(m.ir) + "</td></tr>" +
+        '<tr><th>L1 Misses (I1 / D1r / D1w)</th><td class="mono">' +
+          fmtInt(m.l1_misses) +
+          " (" + fmtInt(m.i1mr) + " / " + fmtInt(m.d1mr) + " / " + fmtInt(m.d1mw) + ")" +
+        "</td></tr>" +
+        '<tr><th>LL Misses (IL / DLr / DLw)</th><td class="mono">' +
+          fmtInt(m.ll_misses) +
+          " (" + fmtInt(m.ilmr) + " / " + fmtInt(m.dlmr) + " / " + fmtInt(m.dlmw) + ")" +
+        "</td></tr>" +
+        '<tr><th>Median Latency</th><td class="mono">' + fmtNs(m.median_ns) + "</td></tr>" +
+        '<tr><th>Peak RSS</th><td class="mono">' + fmtInt(m.peak_rss_kb) + " KiB</td></tr>";
+
+      if (typeof m.gflops === "number") {
+        perfRows += '<tr><th>Throughput</th><td class="mono">' + esc(m.gflops.toFixed(2)) + " GFLOP/s</td></tr>";
+      }
+      if (typeof m.ns_per_ntt === "number") {
+        perfRows += '<tr><th>Per Transform</th><td class="mono">' + esc(m.ns_per_ntt.toFixed(2)) + " ns / NTT</td></tr>";
+      }
+      if (typeof m.ns_per_perm === "number") {
+        perfRows += '<tr><th>Per Permutation</th><td class="mono">' + esc(m.ns_per_perm.toFixed(2)) + " ns / perm</td></tr>";
+      }
+    } else {
+      perfRows = Object.keys(m)
+        .map(function (k) {
+          var v = m[k];
+          return (
+            '<tr><th class="mono">' +
+            esc(k) +
+            '</th><td class="mono">' +
+            (typeof v === "number" ? fmtInt(v) : esc(v)) +
+            "</td></tr>"
+          );
+        })
+        .join("");
     }
 
-    const metricRows = Object.entries(m)
-      .map(
-        ([k, v]) =>
-          '<tr><th class="mono">' + esc(k) + '</th><td class="mono">' +
-          esc(typeof v === "number" ? v.toLocaleString("en-US") : v) + "</td></tr>"
-      )
-      .join("");
+    var provRows =
+      '<tr><th>Schema</th><td class="mono">v' + esc(entry.schema_version || "1.2") + "</td></tr>" +
+      '<tr><th>Runner</th><td class="mono">' + esc(entry.runner || "Linux-x86_64") + "</td></tr>";
 
-    const tcRows = tc.gcc
-      ? '<tr><th>Compiler</th><td class="mono">' + esc(tc.gcc) + '</td></tr>' +
-        '<tr><th>Profiler</th><td class="mono">' + esc(tc.valgrind) + '</td></tr>' +
-        '<tr><th>Arch</th><td class="mono">' + esc(tc.arch) + '</td></tr>'
-      : "";
+    if (tc.gcc) {
+      provRows +=
+        '<tr><th>Compiler</th><td class="mono">' + esc(tc.gcc) + "</td></tr>" +
+        '<tr><th>Profiler</th><td class="mono">' + esc(tc.valgrind) + "</td></tr>" +
+        '<tr><th>Architecture</th><td class="mono">' + esc(tc.arch) + "</td></tr>";
+    }
+
+    provRows +=
+      '<tr><th>Verified At</th><td class="mono">' + esc(entry.verified_at || "-") + "</td></tr>" +
+      '<tr><th>Output Checksum</th><td class="mono">' + esc(entry.checksum || "-") + "</td></tr>" +
+      '<tr><th>Solution SHA-256</th><td class="mono">' +
+        '<div class="hash-row">' +
+          '<span class="hash-short" title="' + esc(entry.solution_sha256 || "") + '">' + shortHash(entry.solution_sha256) + "</span>" +
+          '<button type="button" class="mini-copy-btn" data-copy="' + esc(entry.solution_sha256 || "") + '">Copy</button>' +
+        "</div>" +
+      "</td></tr>" +
+      '<tr><th>Receipt SHA-256</th><td class="mono">' +
+        '<div class="hash-row">' +
+          '<span class="hash-short" title="' + esc(entry.receipt_sha256 || "") + '">' + shortHash(entry.receipt_sha256) + "</span>" +
+          '<button type="button" class="mini-copy-btn" data-copy="' + esc(entry.receipt_sha256 || "") + '">Copy</button>' +
+        "</div>" +
+      "</td></tr>";
+
+    var reproCmd = "python3 scripts/run_benchmark.py submissions/" + entry.challenge + "/" + entry.handle;
+    var statusBadgeText = entry.constant_time === "PASS" ? "Verified &middot; CT" : "Verified";
+    var repoLinkHtml =
+      entry.repo_url && entry.repo_url.trim()
+        ? '<div style="margin-top:8px;"><a class="spec-link" style="padding:0;" href="' +
+          esc(entry.repo_url.trim()) +
+          '" target="_blank" rel="noopener noreferrer">View Source Repository &rarr;</a></div>'
+        : "";
 
     els.drawerBody.innerHTML =
-      '<table class="kv-table">' +
-        '<tr><th>Status</th><td><span class="badge badge-verified mono">' + esc(entry.status) + '</span></td></tr>' +
-        (entry.constant_time === "PASS" ? '<tr><th>Constant-Time Gate</th><td><span class="badge badge-verified mono">PASS (Valgrind Memcheck)</span></td></tr>' : "") +
-        '<tr><th>Challenge</th><td class="mono">' + esc(entry.challenge) + ' (' + esc(meta.title) + ')</td></tr>' +
-        '<tr><th>Author</th><td>' + esc(entry.model_or_team) + ' (' + esc(entry.author_type) + ')</td></tr>' +
-        '<tr><th>Approach</th><td>' + esc(entry.approach) + '</td></tr>' +
-        '<tr><th>Runner</th><td class="mono">' + esc(entry.runner) + '</td></tr>' +
-        tcRows +
-        '<tr><th>Output Checksum</th><td class="mono">' + esc(entry.checksum) + '</td></tr>' +
-        '<tr><th>Solution SHA-256</th><td class="mono">' + esc(entry.solution_sha256) + '</td></tr>' +
-        '<tr><th>Receipt SHA-256</th><td class="mono">' + esc(entry.receipt_sha256) + '</td></tr>' +
-      "</table>" +
-      cacheSection +
-      '<div class="kpi-label" style="margin-bottom:8px;">All Verified Metrics</div>' +
-      '<table class="kv-table">' + metricRows + "</table>" +
-      '<div class="kpi-label" style="margin-bottom:8px;">Reproduce Locally</div>' +
-      '<pre class="cli-block mono">python3 scripts/run_benchmark.py submissions/' +
-      esc(entry.challenge) + "/" + esc(entry.handle) + "</pre>";
+      '<div class="drawer-badges">' +
+        '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + statusBadgeText + "</span>" +
+        '<span class="type-pill">' + esc(entry.author_type) + " &middot; " + esc(entry.model_or_team) + "</span>" +
+      "</div>" +
+      '<div class="drawer-summary-grid">' +
+        '<div class="summary-tile">' +
+          '<div class="summary-tile-label">' + (isWeighted ? "Weighted Cost" : "Gate Count") + "</div>" +
+          '<div class="summary-tile-val mono">' + fmtInt(entry.primary_value) + "</div>" +
+        "</div>" +
+        '<div class="summary-tile">' +
+          '<div class="summary-tile-label">Speedup vs Baseline</div>' +
+          '<div class="summary-tile-val mono sky">' + esc(ratio) + "</div>" +
+        "</div>" +
+      "</div>" +
+      ctBanner +
+      "<div>" +
+        '<h3 class="drawer-section-title">Approach</h3>' +
+        '<div class="approach-card">' + esc(entry.approach) + repoLinkHtml + "</div>" +
+      "</div>" +
+      "<div>" +
+        '<h3 class="drawer-section-title">Performance Breakdown</h3>' +
+        '<div class="kv-card"><table class="kv-table">' + perfRows + "</table></div>" +
+      "</div>" +
+      "<div>" +
+        '<h3 class="drawer-section-title">Cryptographic Provenance</h3>' +
+        '<div class="kv-card"><table class="kv-table">' + provRows + "</table></div>" +
+      "</div>" +
+      "<div>" +
+        '<h3 class="drawer-section-title">Reproduce Locally</h3>' +
+        '<div class="repro-wrap">' +
+          '<code class="repro-code mono">' + esc(reproCmd) + "</code>" +
+          '<button type="button" class="mini-copy-btn" data-copy="' + esc(reproCmd) + '">Copy</button>' +
+        "</div>" +
+      "</div>";
 
     els.drawer.classList.add("open");
     els.drawer.setAttribute("aria-hidden", "false");
@@ -267,93 +372,108 @@
     els.drawer.setAttribute("aria-hidden", "true");
   }
 
-  function copyWithFeedback(btn, text) {
-    const orig = btn.textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = "Copied";
-      setTimeout(() => {
-        btn.textContent = orig;
-      }, 1200);
-    });
+  function openSubmitModal() {
+    closeReceipt();
+    els.submitModal.classList.add("open");
+    els.submitModal.setAttribute("aria-hidden", "false");
+    els.navSubmit.classList.add("active");
+    els.navArena.classList.remove("active");
+  }
+
+  function closeSubmitModal() {
+    els.submitModal.classList.remove("open");
+    els.submitModal.setAttribute("aria-hidden", "true");
+    els.navSubmit.classList.remove("active");
+    els.navArena.classList.add("active");
   }
 
   function bindEvents() {
-    els.tabs.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".tab-btn");
+    els.tabs.addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".pill-tab");
       if (!btn) return;
       state.activeChallenge = btn.dataset.challenge;
-      state.sortKey = "primary_value";
-      state.sortAsc = true;
       renderTabs();
-      renderTable();
+      renderChallengeView();
     });
 
-    els.authorFilters.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".filter-btn");
+    els.tbody.addEventListener("click", function (ev) {
+      var row = ev.target.closest("tr.entry-row");
+      if (!row) return;
+      openReceipt(row.dataset.handle);
+    });
+
+    els.tbody.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var row = ev.target.closest("tr.entry-row");
+      if (!row) return;
+      ev.preventDefault();
+      openReceipt(row.dataset.handle);
+    });
+
+    els.drawerBody.addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".mini-copy-btn");
       if (!btn) return;
-      state.authorFilter = btn.dataset.type;
-      for (const b of els.authorFilters.querySelectorAll(".filter-btn")) {
-        b.classList.toggle("active", b === btn);
-      }
-      renderTable();
-    });
-
-    els.searchInput.addEventListener("input", (ev) => {
-      state.searchQuery = ev.target.value;
-      renderTable();
-    });
-
-    document.querySelectorAll("table.scoreboard th.sortable").forEach((th) => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.sort;
-        if (state.sortKey === key) {
-          state.sortAsc = !state.sortAsc;
-        } else {
-          state.sortKey = key;
-          state.sortAsc = true;
-        }
-        renderTable();
-      });
-    });
-
-    els.tbody.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".receipt-btn");
-      if (!btn) return;
-      openReceipt(btn.dataset.handle);
+      copyWithFeedback(btn, btn.dataset.copy || "");
     });
 
     els.drawerClose.addEventListener("click", closeReceipt);
-    els.drawer.addEventListener("click", (ev) => {
+    els.drawer.addEventListener("click", function (ev) {
       if (ev.target === els.drawer) closeReceipt();
     });
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") closeReceipt();
+
+    els.navSubmit.addEventListener("click", openSubmitModal);
+    els.heroSubmitBtn.addEventListener("click", openSubmitModal);
+    els.submitModalClose.addEventListener("click", closeSubmitModal);
+    els.submitModal.addEventListener("click", function (ev) {
+      if (ev.target === els.submitModal) closeSubmitModal();
     });
 
-    els.copyCliBtn.addEventListener("click", () => {
-      copyWithFeedback(els.copyCliBtn, els.cliCommands.textContent);
+    var resetToArena = function () {
+      closeReceipt();
+      closeSubmitModal();
+    };
+    els.navArena.addEventListener("click", resetToArena);
+    els.navBrand.addEventListener("click", resetToArena);
+
+    els.copyHeroCurl.addEventListener("click", function () {
+      copyWithFeedback(els.copyHeroCurl, els.heroCurlCmd.textContent);
     });
-    els.copyJoinBtn.addEventListener("click", () => {
+
+    els.copyVerifyCmd.addEventListener("click", function () {
+      copyWithFeedback(els.copyVerifyCmd, els.modalVerifyCmd.textContent);
+    });
+
+    els.copyJoinBtn.addEventListener("click", function () {
       copyWithFeedback(els.copyJoinBtn, state.joinText);
     });
-    const heroBtn = document.getElementById("copy-hero-curl");
-    const heroCmd = document.getElementById("hero-curl-cmd");
-    if (heroBtn && heroCmd) {
-      heroBtn.addEventListener("click", () => copyWithFeedback(heroBtn, heroCmd.textContent));
-    }
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        closeReceipt();
+        closeSubmitModal();
+      }
+    });
   }
 
   async function init() {
     bindEvents();
     try {
-      const [scoresRes, joinRes] = await Promise.all([
+      var responses = await Promise.all([
         fetch("./scores.json", { cache: "no-store" }),
         fetch("./join.txt", { cache: "no-store" }),
       ]);
-      if (!scoresRes.ok) throw new Error("Failed to fetch scores.json (" + scoresRes.status + ")");
+      var scoresRes = responses[0];
+      var joinRes = responses[1];
+
+      if (!scoresRes.ok) {
+        throw new Error("HTTP " + scoresRes.status + " loading scores.json");
+      }
       state.data = await scoresRes.json();
-      const firstId = Object.keys(state.data.challenges || {})[0];
-      if (firstId) state.activeChallenge = firstId;
+
+      var ids = Object.keys(state.data.challenges || {});
+      if (ids.length > 0 && ids.indexOf(state.activeChallenge) === -1) {
+        state.activeChallenge = ids[0];
+      }
 
       if (joinRes.ok) {
         state.joinText = await joinRes.text();
@@ -362,12 +482,21 @@
         els.joinPreview.textContent = "Unable to load join.txt";
       }
 
-      renderOverview();
+      if (els.footerMeta && state.data.updated_at) {
+        els.footerMeta.innerHTML =
+          "Schema v" +
+          esc(state.data.schema_version || "1.2") +
+          " &middot; Updated " +
+          esc(state.data.updated_at.slice(0, 10));
+      }
+
       renderTabs();
-      renderTable();
+      renderChallengeView();
     } catch (err) {
       els.tbody.innerHTML =
-        '<tr><td colspan="10" class="empty-row mono">Error loading scoreboard: ' + esc(err.message) + "</td></tr>";
+        '<tr><td colspan="5" class="table-empty">Unable to load scoreboard (' +
+        esc(err.message) +
+        ").</td></tr>";
     }
   }
 
