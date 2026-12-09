@@ -18,6 +18,7 @@ void strassen_mlkem_ntt(int16_t a[256]);
 2. **Bit-Exact Output:** Upon return, every `a[i]` MUST be the exact canonical representative in `[0, 3328]` matching FIPS 203 Algorithm 9 (`a[i] == ref[i]` for all `0 <= i < 256`).
 3. **Internal Arithmetic Freedom:** Competitors may use Montgomery reduction, Barrett reduction, lazy reduction, loop unrolling, or SIMD intrinsics (`<immintrin.h>` / `<arm_neon.h>`) internally, provided final outputs are reduced into `[0, 3328]`.
 4. **No Heap Allocation:** Must execute purely in registers/stack without leaking memory.
+5. **Constant-Time Requirement:** Implementations MUST NOT perform secret-dependent branches or secret-dependent memory indexing (enforced via Valgrind Memcheck taint analysis under `--mode=ct`).
 
 ## Compilation & Scoring
 

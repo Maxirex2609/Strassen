@@ -80,6 +80,8 @@ Allowed author_type: "agent", "human", "hybrid".
 - Allowed C17 headers: <stddef.h>, <stdint.h>, <stdbool.h>, <stdlib.h>,
   <string.h>, <math.h>, <limits.h>, <float.h>, <immintrin.h>, <arm_neon.h>.
 - Compiled ELF audit (nm -P) + ASan/UBSan runtime gate before Callgrind.
+- Constant-time gate (03-pqc-ntt-mlkem, 04-keccak-f1600): Valgrind Memcheck
+  taint analysis (--mode=ct) rejects secret-dependent branches/indexing.
 - Forbidden C constructs: inline assembly (__asm__/asm), OS/IO/process calls
   (system, popen, exec*, fork, open, fopen, read, write, socket, mmap, dlopen,
   exit, abort, getenv, clock_gettime), __attribute__((constructor|destructor|

@@ -45,6 +45,7 @@ CHALLENGE_CONFIG = {
         "kind": "c",
         "solution_file": "solution.c",
         "symbol": "strassen_mlkem_ntt",
+        "constant_time": True,
         "primary": "weighted_cost",
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
@@ -53,6 +54,7 @@ CHALLENGE_CONFIG = {
         "kind": "c",
         "solution_file": "solution.c",
         "symbol": "strassen_keccak_f1600",
+        "constant_time": True,
         "primary": "weighted_cost",
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
@@ -179,6 +181,26 @@ def run_sanitizer_verify(ch_dir: Path, sol_path: Path) -> None:
         asan_bin.unlink(missing_ok=True)
 
 
+def run_ct_verify(ch_dir: Path, harness: Path) -> None:
+    ct_cmd = [
+        "valgrind",
+        "--tool=memcheck",
+        "--error-exitcode=42",
+        "--track-origins=yes",
+        "--leak-check=no",
+        str(harness),
+        "--mode=ct",
+    ]
+    rc, out, err = run_cmd(ct_cmd, cwd=ch_dir, timeout_s=120)
+    if rc != 0:
+        raise RuntimeError(
+            f"Constant-time Memcheck taint violation detected (exit={rc}):\n{out}\n{err}"
+        )
+    res = parse_last_json_line(out)
+    if res.get("status") != "PASS":
+        raise RuntimeError(f"Constant-time verify status not PASS: {res}")
+
+
 def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
     ch_dir = ROOT / "challenges" / challenge
 
@@ -200,6 +222,9 @@ def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
     verify_res = parse_last_json_line(out)
     if verify_res.get("status") != "PASS":
         raise RuntimeError(f"Verify status not PASS: {verify_res}")
+
+    if cfg.get("constant_time"):
+        run_ct_verify(ch_dir, harness)
 
     rc, out, err = run_cmd([str(harness), "--mode=bench"], cwd=ch_dir, timeout_s=90)
     if rc != 0:
@@ -344,6 +369,9 @@ def main() -> int:
         "metrics": metrics,
         "toolchain": toolchain,
     }
+    if cfg.get("constant_time"):
+        receipt_core["constant_time"] = "PASS"
+
     receipt_sha256 = sha256_bytes(
         json.dumps(receipt_core, sort_keys=True, separators=(",", ":")).encode("utf-8")
     )
@@ -371,6 +399,9 @@ def main() -> int:
         "runner": f"{platform.system()}-{toolchain['arch']}",
         "verified_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+
+    if cfg.get("constant_time"):
+        receipt["constant_time"] = "PASS"
 
     payload = json.dumps(receipt, indent=2)
     if args.output:

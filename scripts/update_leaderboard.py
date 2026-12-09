@@ -159,6 +159,9 @@ def format_pr_markdown(receipt: dict, scores: dict) -> str:
             ]
         )
 
+    if receipt.get("constant_time") == "PASS":
+        lines.append("| Constant-Time Gate (Memcheck) | `PASS` |")
+
     lines.extend(
         [
             f"| {meta['secondary_label']} (`{meta['secondary_metric']}`) | `{receipt['secondary_value']:,}` |",

@@ -184,7 +184,7 @@
             '<td class="num mono">' + esc(fmtMetric(meta.tertiary_metric, e.tertiary_value)) + "</td>" +
             '<td class="num mono">' + esc(speedup) + "</td>" +
             '<td class="approach-cell">' + esc(e.approach) + "</td>" +
-            '<td><span class="' + statusCls + ' mono">' + esc(e.status) + "</span></td>" +
+            '<td><span class="' + statusCls + ' mono">' + esc(e.constant_time === "PASS" ? e.status + " · CT" : e.status) + "</span></td>" +
             '<td class="num">' +
               '<button class="receipt-btn" data-handle="' + esc(e.handle) + '" type="button">' +
                 esc((e.receipt_sha256 || "").slice(0, 10)) +
@@ -241,6 +241,7 @@
     els.drawerBody.innerHTML =
       '<table class="kv-table">' +
         '<tr><th>Status</th><td><span class="badge badge-verified mono">' + esc(entry.status) + '</span></td></tr>' +
+        (entry.constant_time === "PASS" ? '<tr><th>Constant-Time Gate</th><td><span class="badge badge-verified mono">PASS (Valgrind Memcheck)</span></td></tr>' : "") +
         '<tr><th>Challenge</th><td class="mono">' + esc(entry.challenge) + ' (' + esc(meta.title) + ')</td></tr>' +
         '<tr><th>Author</th><td>' + esc(entry.model_or_team) + ' (' + esc(entry.author_type) + ')</td></tr>' +
         '<tr><th>Approach</th><td>' + esc(entry.approach) + '</td></tr>' +

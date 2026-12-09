@@ -5,6 +5,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(__has_include)
+#if __has_include(<valgrind/memcheck.h>)
+#include <valgrind/memcheck.h>
+#define STRASSEN_HAS_MEMCHECK 1
+#endif
+#endif
 #include <sys/resource.h>
 #include <time.h>
 
@@ -334,6 +340,33 @@ static int mode_callgrind(void) {
     return 0;
 }
 
+static int mode_ct(void) {
+#ifndef STRASSEN_HAS_MEMCHECK
+    fprintf(stderr, "ERROR: built without <valgrind/memcheck.h>\n");
+    return 2;
+#else
+    enum { CT_CASES = 16 };
+    uint64_t (*work)[25] = malloc((size_t)CT_CASES * sizeof(*work));
+    if (!work) {
+        fprintf(stderr, "OOM in ct\n");
+        return 1;
+    }
+
+    generate_batch(work, CT_CASES, 0xC7C7C7C720260404ULL);
+    for (size_t i = 0; i < CT_CASES; ++i) {
+        VALGRIND_MAKE_MEM_UNDEFINED(work[i], sizeof(work[i]));
+        strassen_keccak_f1600(work[i]);
+        VALGRIND_MAKE_MEM_DEFINED(work[i], sizeof(work[i]));
+    }
+
+    uint64_t checksum = fnv1a_states(work, CT_CASES);
+    free(work);
+    printf("{\"mode\":\"ct\",\"status\":\"PASS\",\"cases\":%d,\"checksum\":\"%016" PRIx64 "\"}\n",
+           CT_CASES, checksum);
+    return 0;
+#endif
+}
+
 int main(int argc, char **argv) {
     const char *mode = "--mode=verify";
     if (argc >= 2) {
@@ -347,6 +380,9 @@ int main(int argc, char **argv) {
     }
     if (strcmp(mode, "--mode=callgrind") == 0) {
         return mode_callgrind();
+    }
+    if (strcmp(mode, "--mode=ct") == 0) {
+        return mode_ct();
     }
     fprintf(stderr, "Usage: %s --mode=verify|--mode=bench|--mode=callgrind\n", argv[0]);
     return 2;

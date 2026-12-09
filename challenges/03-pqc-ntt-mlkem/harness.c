@@ -5,6 +5,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(__has_include)
+#if __has_include(<valgrind/memcheck.h>)
+#include <valgrind/memcheck.h>
+#define STRASSEN_HAS_MEMCHECK 1
+#endif
+#endif
 #include <sys/resource.h>
 #include <time.h>
 
@@ -272,6 +278,34 @@ static int run_callgrind(void) {
     return 0;
 }
 
+static int run_ct(void) {
+#ifndef STRASSEN_HAS_MEMCHECK
+    fprintf(stderr, "ERROR: built without <valgrind/memcheck.h>\n");
+    return 2;
+#else
+    enum { CT_CASES = 16 };
+    int16_t (*work)[MLKEM_N] = malloc(sizeof(int16_t[CT_CASES][MLKEM_N]));
+    if (!work) {
+        fprintf(stderr, "ERROR: malloc failed\n");
+        return 2;
+    }
+
+    uint64_t seed = 0xC7C7C7C79E3779B9ULL;
+    for (size_t v = 0; v < CT_CASES; ++v) {
+        fill_poly_random(work[v], &seed);
+        VALGRIND_MAKE_MEM_UNDEFINED(work[v], sizeof(work[v]));
+        strassen_mlkem_ntt(work[v]);
+        VALGRIND_MAKE_MEM_DEFINED(work[v], sizeof(work[v]));
+    }
+
+    uint64_t checksum = hash_polys((const int16_t (*)[MLKEM_N])work, CT_CASES);
+    printf("{\"mode\":\"ct\",\"status\":\"PASS\",\"cases\":%d,\"checksum\":\"%016llx\"}\n",
+           CT_CASES, (unsigned long long)checksum);
+    free(work);
+    return 0;
+#endif
+}
+
 int main(int argc, char **argv) {
     init_ref_zetas();
 
@@ -283,6 +317,8 @@ int main(int argc, char **argv) {
             mode = "bench";
         } else if (strcmp(argv[1], "--mode=callgrind") == 0) {
             mode = "callgrind";
+        } else if (strcmp(argv[1], "--mode=ct") == 0) {
+            mode = "ct";
         } else {
             fprintf(stderr, "Usage: %s [--mode=verify|--mode=bench|--mode=callgrind]\n", argv[0]);
             return 2;
@@ -294,6 +330,9 @@ int main(int argc, char **argv) {
     }
     if (strcmp(mode, "bench") == 0) {
         return run_bench();
+    }
+    if (strcmp(mode, "ct") == 0) {
+        return run_ct();
     }
     return run_callgrind();
 }
