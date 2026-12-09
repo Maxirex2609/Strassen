@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "04-keccak-f1600",
+  "approach": "Unmodified NIST FIPS 202 reference Keccak-f[1600] loop over theta, rho, pi, chi, and iota.",
+  "repo_url": ""
+}

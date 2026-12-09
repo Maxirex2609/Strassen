@@ -49,6 +49,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "04-keccak-f1600": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_keccak_f1600",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 
@@ -248,6 +256,8 @@ def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
         metrics["gflops"] = float(bench_res["gflops"])
     if "ns_per_ntt" in bench_res:
         metrics["ns_per_ntt"] = float(bench_res["ns_per_ntt"])
+    if "ns_per_perm" in bench_res:
+        metrics["ns_per_perm"] = float(bench_res["ns_per_perm"])
 
     return metrics, str(bench_res["checksum"])
 

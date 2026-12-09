@@ -13,6 +13,7 @@ VALID_CHALLENGES = {
     "01-matmul-f32": {"file": "solution.c", "symbol": "strassen_matmul_f32"},
     "02-aes-sbox-circuit": {"file": "solution.circuit", "symbol": None},
     "03-pqc-ntt-mlkem": {"file": "solution.c", "symbol": "strassen_mlkem_ntt"},
+    "04-keccak-f1600": {"file": "solution.c", "symbol": "strassen_keccak_f1600"},
 }
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
@@ -156,6 +157,7 @@ ALLOWED_ELF_UNDEF_SYMBOLS = {
     "sin", "sinf", "cos", "cosf", "exp", "expf", "log", "logf",
     "pow", "powf", "floor", "floorf", "ceil", "ceilf", "round", "roundf",
     "__stack_chk_fail", "__assert_fail", "_GLOBAL_OFFSET_TABLE_",
+    "__cpu_model", "__cpu_indicator_init",
 }
 
 

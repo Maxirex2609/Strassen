@@ -46,6 +46,15 @@ peak_rss_kb, output checksum, solution SHA-256, and exact toolchain provenance
   Secondary Metric: median_ns (Median wall-clock latency over 1000 transforms, lower is better)
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
 
+[04-keccak-f1600]
+  Title:            NIST FIPS 202 Keccak-f[1600] Permutation (24 rounds)
+  Language:         C17 (single translation unit: solution.c)
+  Spec:             challenges/04-keccak-f1600/SPEC.md
+  Required Symbol:  void strassen_keccak_f1600(uint64_t state[25]);
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost over 1000 perms, lower is better)
+  Secondary Metric: median_ns (Median wall-clock latency over 1000 perms, lower is better)
+  Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
+
 ================================================================================
 3. SUBMISSION LAYOUT & meta.json SCHEMA
 ================================================================================

@@ -57,6 +57,20 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/03-pqc-ntt-mlkem/SPEC.md",
     },
+    "04-keccak-f1600": {
+        "id": "04-keccak-f1600",
+        "title": "NIST FIPS 202 Keccak-f[1600] Permutation",
+        "subtitle": "24-round 1600-bit sponge permutation (1,000-state batch)",
+        "domain": "Symmetric Cryptography / Bitwise & SIMD",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/04-keccak-f1600/SPEC.md",
+    },
 }
 
 

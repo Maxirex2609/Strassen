@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "04-keccak-f1600",
+  "approach": "4-wide AVX2 in-register Keccak-f[1600] with variable-shift Rho, 4x4 transpose Pi, and fused vpandn Chi.",
+  "repo_url": ""
+}

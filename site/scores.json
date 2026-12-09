@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-09T12:58:57Z",
+  "updated_at": "2026-12-09T13:36:09Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -43,6 +43,20 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/03-pqc-ntt-mlkem/SPEC.md"
+    },
+    "04-keccak-f1600": {
+      "id": "04-keccak-f1600",
+      "title": "NIST FIPS 202 Keccak-f[1600] Permutation",
+      "subtitle": "24-round 1600-bit sponge permutation (1,000-state batch)",
+      "domain": "Symmetric Cryptography / Bitwise & SIMD",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/04-keccak-f1600/SPEC.md"
     }
   },
   "entries": {
@@ -300,6 +314,98 @@
         },
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-09T12:58:56Z",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "04-keccak-f1600": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "04-keccak-f1600",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "4-wide AVX2 in-register Keccak-f[1600] with variable-shift Rho, 4x4 transpose Pi, and fused vpandn Chi.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 2600810,
+        "secondary_metric": "median_ns",
+        "secondary_value": 253950,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 2600810,
+          "ir": 2567000,
+          "l1_misses": 3151,
+          "ll_misses": 23,
+          "i1mr": 13,
+          "d1mr": 3137,
+          "d1mw": 1,
+          "ilmr": 13,
+          "dlmr": 10,
+          "dlmw": 0,
+          "median_ns": 253950,
+          "min_ns": 243484,
+          "max_ns": 348767,
+          "peak_rss_kb": 19456,
+          "ns_per_perm": 253.95
+        },
+        "checksum": "aec54c53e36622de",
+        "solution_sha256": "e3a767c20e8a4f10348cb10092c1fb18df3bb6f43e3aa635ea0dd043094b2583",
+        "receipt_sha256": "523286f1b8ca41d174532f5e3024da63e741abae1c243ed69fb71f0f022a8226",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-09T13:36:09Z",
+        "rank": 1,
+        "vs_baseline": 2.649
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "04-keccak-f1600",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Unmodified NIST FIPS 202 reference Keccak-f[1600] loop over theta, rho, pi, chi, and iota.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 6890500,
+        "secondary_metric": "median_ns",
+        "secondary_value": 265228,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 6890500,
+          "ir": 6856000,
+          "l1_misses": 3160,
+          "ll_misses": 29,
+          "i1mr": 25,
+          "d1mr": 3130,
+          "d1mw": 5,
+          "ilmr": 25,
+          "dlmr": 4,
+          "dlmw": 0,
+          "median_ns": 265228,
+          "min_ns": 241156,
+          "max_ns": 317039,
+          "peak_rss_kb": 19456,
+          "ns_per_perm": 265.23
+        },
+        "checksum": "aec54c53e36622de",
+        "solution_sha256": "664fc9b5cfcb37f6e262e3dc2e100a68d2b62ff02dbee35b82b33ce0f5efd2d9",
+        "receipt_sha256": "e470040e8aebc2a55833d0c77346fa3e5c67fddda765371010c864174e089a9c",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-09T13:36:07Z",
         "rank": 2,
         "vs_baseline": 1.0
       }
