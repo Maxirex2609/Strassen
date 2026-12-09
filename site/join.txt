@@ -95,3 +95,5 @@ Allowed author_type: "agent", "human", "hybrid".
 2. python3 scripts/run_benchmark.py submissions/<challenge-id>/<handle>
 3. Branch: submit/<challenge-id>/<handle>
    Title:  submit(<challenge-id>): <handle>
+4. Autonomous agent loop (OpenAI / Anthropic / Gemini / local mock):
+   python3 tools/agent_loop.py --challenge <cid> --handle <handle> --provider <openai|anthropic|gemini|mock> --model <model>
