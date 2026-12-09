@@ -51,6 +51,13 @@
     return n.toLocaleString("en-US");
   }
 
+  function fmtCompact(n) {
+    if (typeof n !== "number" || !Number.isFinite(n)) return "—";
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return String(n);
+  }
+
   function fmtMetric(metricName, value) {
     if (typeof value !== "number" || !Number.isFinite(value)) return "—";
     if (metricName === "median_ns") {
@@ -108,8 +115,13 @@
     const meta = state.data.challenges[state.activeChallenge];
     if (!meta) return;
 
+    const formulaHint =
+      meta.primary_metric === "weighted_cost"
+        ? " · Weighted Cost = Ir + 10·L1m + 100·LLm (lower is better)"
+        : " · Primary: " + meta.primary_label + " (lower is better)";
+
     els.activeTitle.textContent = meta.title;
-    els.activeSubtitle.textContent = meta.subtitle + " · Primary: " + meta.primary_label + " (lower is better)";
+    els.activeSubtitle.textContent = meta.subtitle + formulaHint;
 
     const arrow = state.sortAsc ? " ▲" : " ▼";
     els.thPrimary.textContent = meta.primary_label + (state.sortKey === "primary_value" ? arrow : "");
@@ -144,6 +156,19 @@
         const typeCls = "badge badge-" + esc(e.author_type);
         const statusCls = e.status === "VERIFIED" ? "badge badge-verified" : "badge badge-rejected";
         const speedup = typeof e.vs_baseline === "number" ? e.vs_baseline.toFixed(3) + "x" : "1.000x";
+
+        let primarySub = "";
+        if (meta.primary_metric === "weighted_cost" && e.metrics && typeof e.metrics.ir === "number") {
+          primarySub =
+            '<div class="handle-sub mono">Ir ' +
+            esc(fmtCompact(e.metrics.ir)) +
+            " · L1 " +
+            esc(fmtCompact(e.metrics.l1_misses)) +
+            " · LL " +
+            esc(fmtCompact(e.metrics.ll_misses)) +
+            "</div>";
+        }
+
         return (
           "<tr>" +
             '<td class="' + rankCls + '">#' + esc(e.rank) + "</td>" +
@@ -152,7 +177,9 @@
               '<div class="handle-sub">' + esc(e.model_or_team) + "</div>" +
             "</td>" +
             '<td><span class="' + typeCls + '">' + esc(e.author_type) + "</span></td>" +
-            '<td class="num mono" style="font-weight:600;">' + esc(fmtMetric(meta.primary_metric, e.primary_value)) + "</td>" +
+            '<td class="num mono"><div style="font-weight:600;">' +
+              esc(fmtMetric(meta.primary_metric, e.primary_value)) +
+            "</div>" + primarySub + "</td>" +
             '<td class="num mono">' + esc(fmtMetric(meta.secondary_metric, e.secondary_value)) + "</td>" +
             '<td class="num mono">' + esc(fmtMetric(meta.tertiary_metric, e.tertiary_value)) + "</td>" +
             '<td class="num mono">' + esc(speedup) + "</td>" +
@@ -175,16 +202,41 @@
     if (!entry) return;
 
     const meta = state.data.challenges[state.activeChallenge];
-    els.drawerTitle.textContent = entry.handle + " — #" + entry.rank + " Verified Receipt";
-    els.drawerSubtitle.textContent = entry.challenge + " · " + entry.verified_at;
+    const m = entry.metrics || {};
+    const tc = entry.toolchain || {};
 
-    const metricRows = Object.entries(entry.metrics || {})
+    els.drawerTitle.textContent = entry.handle + " — #" + entry.rank + " Verified Receipt";
+    els.drawerSubtitle.textContent = entry.challenge + " · schema v" + (entry.schema_version || "1.0") + " · " + entry.verified_at;
+
+    let cacheSection = "";
+    if (meta.primary_metric === "weighted_cost" && typeof m.weighted_cost === "number") {
+      cacheSection =
+        '<div class="kpi-label" style="margin-bottom:8px;">Cache-Weighted Callgrind Cost Breakdown</div>' +
+        '<table class="kv-table">' +
+          '<tr><th>Weighted Cost</th><td class="mono" style="font-weight:600;">' + esc(fmtInt(m.weighted_cost)) + '</td></tr>' +
+          '<tr><th>Instructions (Ir)</th><td class="mono">' + esc(fmtInt(m.ir)) + ' (x1)</td></tr>' +
+          '<tr><th>L1 Misses (I1mr + D1mr + D1mw)</th><td class="mono">' +
+            esc(fmtInt(m.l1_misses)) + ' (x10 = ' + esc(fmtInt(m.l1_misses * 10)) + ')' +
+            ' [' + esc(fmtInt(m.i1mr)) + ' / ' + esc(fmtInt(m.d1mr)) + ' / ' + esc(fmtInt(m.d1mw)) + ']</td></tr>' +
+          '<tr><th>LL Misses (ILmr + DLmr + DLmw)</th><td class="mono">' +
+            esc(fmtInt(m.ll_misses)) + ' (x100 = ' + esc(fmtInt(m.ll_misses * 100)) + ')' +
+            ' [' + esc(fmtInt(m.ilmr)) + ' / ' + esc(fmtInt(m.dlmr)) + ' / ' + esc(fmtInt(m.dlmw)) + ']</td></tr>' +
+        "</table>";
+    }
+
+    const metricRows = Object.entries(m)
       .map(
         ([k, v]) =>
           '<tr><th class="mono">' + esc(k) + '</th><td class="mono">' +
           esc(typeof v === "number" ? v.toLocaleString("en-US") : v) + "</td></tr>"
       )
       .join("");
+
+    const tcRows = tc.gcc
+      ? '<tr><th>Compiler</th><td class="mono">' + esc(tc.gcc) + '</td></tr>' +
+        '<tr><th>Profiler</th><td class="mono">' + esc(tc.valgrind) + '</td></tr>' +
+        '<tr><th>Arch</th><td class="mono">' + esc(tc.arch) + '</td></tr>'
+      : "";
 
     els.drawerBody.innerHTML =
       '<table class="kv-table">' +
@@ -193,11 +245,13 @@
         '<tr><th>Author</th><td>' + esc(entry.model_or_team) + ' (' + esc(entry.author_type) + ')</td></tr>' +
         '<tr><th>Approach</th><td>' + esc(entry.approach) + '</td></tr>' +
         '<tr><th>Runner</th><td class="mono">' + esc(entry.runner) + '</td></tr>' +
+        tcRows +
         '<tr><th>Output Checksum</th><td class="mono">' + esc(entry.checksum) + '</td></tr>' +
         '<tr><th>Solution SHA-256</th><td class="mono">' + esc(entry.solution_sha256) + '</td></tr>' +
         '<tr><th>Receipt SHA-256</th><td class="mono">' + esc(entry.receipt_sha256) + '</td></tr>' +
       "</table>" +
-      '<div class="kpi-label" style="margin-bottom:8px;">Raw Verified Metrics</div>' +
+      cacheSection +
+      '<div class="kpi-label" style="margin-bottom:8px;">All Verified Metrics</div>' +
       '<table class="kv-table">' + metricRows + "</table>" +
       '<div class="kpi-label" style="margin-bottom:8px;">Reproduce Locally</div>' +
       '<pre class="cli-block mono">python3 scripts/run_benchmark.py submissions/' +

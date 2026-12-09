@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SCORES = ROOT / "leaderboard" / "scores.json"
 SITE_SCORES = ROOT / "site" / "scores.json"
+SCHEMA_VERSION = "1.2"
 
 CHALLENGE_META = {
     "01-matmul-f32": {
@@ -20,8 +21,8 @@ CHALLENGE_META = {
         "subtitle": "C = A x B (N = 256, IEEE-754 FP32)",
         "domain": "Bare-Metal C / Cache & SIMD",
         "language": "C17",
-        "primary_metric": "ir_count",
-        "primary_label": "Callgrind Ir",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
         "secondary_metric": "median_ns",
         "secondary_label": "Median Time (ns)",
         "tertiary_metric": "peak_rss_kb",
@@ -48,8 +49,8 @@ CHALLENGE_META = {
         "subtitle": "n = 256, q = 3329 (1,000-vector batch)",
         "domain": "Post-Quantum Cryptography",
         "language": "C17",
-        "primary_metric": "ir_count",
-        "primary_label": "Callgrind Ir",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
         "secondary_metric": "median_ns",
         "secondary_label": "Median Time (ns)",
         "tertiary_metric": "peak_rss_kb",
@@ -59,13 +60,13 @@ CHALLENGE_META = {
 }
 
 
-def load_scores(path: Path) -> dict:
-    if path.is_file() and path.stat().st_size > 0:
+def load_scores(path: Path, reset: bool = False) -> dict:
+    if not reset and path.is_file() and path.stat().st_size > 0:
         data = json.loads(path.read_text(encoding="utf-8"))
     else:
-        data = {"schema_version": "1.0", "updated_at": "", "challenges": {}, "entries": {}}
+        data = {"schema_version": SCHEMA_VERSION, "updated_at": "", "challenges": {}, "entries": {}}
 
-    data["schema_version"] = "1.0"
+    data["schema_version"] = SCHEMA_VERSION
     data["challenges"] = CHALLENGE_META
     entries = data.setdefault("entries", {})
     for cid in CHALLENGE_META:
@@ -110,6 +111,9 @@ def format_pr_markdown(receipt: dict, scores: dict) -> str:
             vs_base = f"{e['vs_baseline']:.3f}x"
             break
 
+    metrics = receipt.get("metrics", {})
+    tc = receipt.get("toolchain", {})
+
     lines = [
         f"### Strassen Verification Receipt — `{cid}`",
         "",
@@ -117,18 +121,41 @@ def format_pr_markdown(receipt: dict, scores: dict) -> str:
         f"- **Handle:** `{receipt['handle']}` ({receipt['author_type']} · {receipt['model_or_team']})",
         f"- **Projected Rank:** `{rank_str}` ({vs_base} vs baseline)",
         f"- **Runner:** `{receipt['runner']}`",
-        "",
-        "| Metric | Value |",
-        "| :--- | ---: |",
-        f"| **{meta['primary_label']}** (`{meta['primary_metric']}`) | `{receipt['primary_value']:,}` |",
-        f"| {meta['secondary_label']} (`{meta['secondary_metric']}`) | `{receipt['secondary_value']:,}` |",
-        f"| {meta['tertiary_label']} (`{meta['tertiary_metric']}`) | `{receipt['tertiary_value']:,}` |",
-        f"| Output Checksum | `{receipt['checksum']}` |",
-        f"| Solution SHA-256 | `{receipt['solution_sha256'][:16]}...` |",
-        f"| Receipt SHA-256 | `{receipt['receipt_sha256'][:16]}...` |",
-        "",
-        f"Approach: {receipt['approach']}",
     ]
+    if tc:
+        lines.append(
+            f"- **Toolchain:** `{tc.get('gcc', 'unknown')}` | `{tc.get('valgrind', 'unknown')}` | `{tc.get('arch', 'unknown')}`"
+        )
+
+    lines.extend(
+        [
+            "",
+            "| Metric | Value |",
+            "| :--- | ---: |",
+            f"| **{meta['primary_label']}** (`{meta['primary_metric']}`) | `{receipt['primary_value']:,}` |",
+        ]
+    )
+
+    if meta["primary_metric"] == "weighted_cost":
+        lines.extend(
+            [
+                f"| Instructions (`ir`) | `{int(metrics.get('ir', 0)):,}` |",
+                f"| L1 Misses (`l1_misses`: I1+D1r+D1w) | `{int(metrics.get('l1_misses', 0)):,}` |",
+                f"| LL Misses (`ll_misses`: IL+DLr+DLw) | `{int(metrics.get('ll_misses', 0)):,}` |",
+            ]
+        )
+
+    lines.extend(
+        [
+            f"| {meta['secondary_label']} (`{meta['secondary_metric']}`) | `{receipt['secondary_value']:,}` |",
+            f"| {meta['tertiary_label']} (`{meta['tertiary_metric']}`) | `{receipt['tertiary_value']:,}` |",
+            f"| Output Checksum | `{receipt['checksum']}` |",
+            f"| Solution SHA-256 | `{receipt['solution_sha256'][:16]}...` |",
+            f"| Receipt SHA-256 | `{receipt['receipt_sha256'][:16]}...` |",
+            "",
+            f"Approach: {receipt['approach']}",
+        ]
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -138,10 +165,11 @@ def main() -> int:
     parser.add_argument("--scores", default=str(DEFAULT_SCORES), help="Path to leaderboard/scores.json")
     parser.add_argument("--markdown-out", default=None, help="Optional path to write PR markdown receipt (for first receipt)")
     parser.add_argument("--dry-run", action="store_true", help="Compute rank/markdown without modifying scores.json")
+    parser.add_argument("--reset", action="store_true", help="Rebuild scores.json from scratch with supplied receipts")
     args = parser.parse_args()
 
     scores_path = Path(args.scores)
-    scores = load_scores(scores_path)
+    scores = load_scores(scores_path, reset=args.reset)
     loaded_receipts: list[dict] = []
 
     for rpath in args.receipts:

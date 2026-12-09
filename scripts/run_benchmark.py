@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic verification, Callgrind Ir profiling, and SHA-256 receipt generator."""
+"""Verify correctness (ASan/UBSan + checksum) and benchmark a Strassen submission."""
 
 from __future__ import annotations
 
@@ -9,28 +9,34 @@ import hashlib
 import json
 import os
 import platform
-import re
-import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_VERSION = "1.2"
+
+CALLGRIND_CACHE_FLAGS = [
+    "--cache-sim=yes",
+    "--I1=32768,8,64",
+    "--D1=32768,8,64",
+    "--LL=8388608,16,64",
+]
 
 CHALLENGE_CONFIG = {
     "01-matmul-f32": {
         "kind": "c",
         "solution_file": "solution.c",
         "symbol": "strassen_matmul_f32",
-        "primary": "ir_count",
+        "primary": "weighted_cost",
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
     "02-aes-sbox-circuit": {
         "kind": "circuit",
         "solution_file": "solution.circuit",
-        "symbol": None,
+        "symbol": "",
         "primary": "gate_count",
         "secondary": "and_count",
         "tertiary": "circuit_depth",
@@ -39,52 +45,93 @@ CHALLENGE_CONFIG = {
         "kind": "c",
         "solution_file": "solution.c",
         "symbol": "strassen_mlkem_ntt",
-        "primary": "ir_count",
+        "primary": "weighted_cost",
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
 }
 
 
-def run_cmd(cmd: list[str], cwd: Path, timeout_s: int = 120) -> tuple[int, str, str]:
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(cwd),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        start_new_session=True,
-    )
-    try:
-        out, err = proc.communicate(timeout=timeout_s)
-        return proc.returncode, out, err
-    except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.communicate()
-        raise RuntimeError(f"Command timed out after {timeout_s}s: {' '.join(cmd)}")
-
-
-def parse_last_json_line(output: str) -> dict:
-    for line in reversed(output.splitlines()):
-        s = line.strip()
-        if s.startswith("{") and s.endswith("}"):
-            return json.loads(s)
-    raise RuntimeError(f"No JSON output line found in:\n{output}")
-
-
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def parse_callgrind_ir(cg_file: Path) -> int:
-    text = cg_file.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"^summary:\s+(\d+)", text, re.MULTILINE)
-    if not m:
-        raise RuntimeError(f"Failed to parse Callgrind summary from {cg_file}")
-    return int(m.group(1))
+def run_cmd(cmd: list[str], cwd: Path, timeout_s: int = 120) -> tuple[int, str, str]:
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        timeout=timeout_s,
+    )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def parse_last_json_line(output: str) -> dict:
+    for line in reversed(output.splitlines()):
+        stripped = line.strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            return json.loads(stripped)
+    raise RuntimeError(f"Expected JSON line in output, got:\n{output}")
+
+
+def get_toolchain_info() -> dict[str, str]:
+    def first_line(cmd: list[str]) -> str:
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+            raw = (proc.stdout or proc.stderr or "").strip()
+            return raw.splitlines()[0].strip() if raw else "unknown"
+        except Exception:
+            return "unknown"
+
+    return {
+        "gcc": first_line(["gcc", "--version"]),
+        "valgrind": first_line(["valgrind", "--version"]),
+        "arch": first_line(["uname", "-m"]),
+    }
+
+
+def parse_callgrind_stats(cg_path: Path) -> dict[str, int]:
+    events: list[str] = []
+    summary_vals: list[int] = []
+    totals_vals: list[int] = []
+
+    for raw_line in cg_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if line.startswith("events:"):
+            events = line.split(":", 1)[1].strip().split()
+        elif line.startswith("summary:"):
+            summary_vals = [int(x) for x in line.split(":", 1)[1].strip().split()]
+        elif line.startswith("totals:"):
+            totals_vals = [int(x) for x in line.split(":", 1)[1].strip().split()]
+
+    vals = summary_vals if summary_vals else totals_vals
+    if not events or not vals:
+        raise RuntimeError(f"Failed to parse Callgrind events/summary from {cg_path}")
+
+    counts = {name: (vals[idx] if idx < len(vals) else 0) for idx, name in enumerate(events)}
+    required = ("Ir", "I1mr", "D1mr", "D1mw", "ILmr", "DLmr", "DLmw")
+    missing = [k for k in required if k not in counts]
+    if missing:
+        raise RuntimeError(f"Callgrind output missing required cache events {missing}; found {events}")
+
+    ir = counts["Ir"]
+    l1_misses = counts["I1mr"] + counts["D1mr"] + counts["D1mw"]
+    ll_misses = counts["ILmr"] + counts["DLmr"] + counts["DLmw"]
+    weighted_cost = ir + 10 * l1_misses + 100 * ll_misses
+
+    return {
+        "weighted_cost": weighted_cost,
+        "ir": ir,
+        "l1_misses": l1_misses,
+        "ll_misses": ll_misses,
+        "i1mr": counts["I1mr"],
+        "d1mr": counts["D1mr"],
+        "d1mw": counts["D1mw"],
+        "ilmr": counts["ILmr"],
+        "dlmr": counts["DLmr"],
+        "dlmw": counts["DLmw"],
+    }
 
 
 def run_sanitizer_verify(ch_dir: Path, sol_path: Path) -> None:
@@ -158,21 +205,22 @@ def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
         cg_cmd = [
             "valgrind",
             "--tool=callgrind",
+            *CALLGRIND_CACHE_FLAGS,
             "--collect-atstart=no",
             f"--toggle-collect={cfg['symbol']}",
             f"--callgrind-out-file={cg_path}",
             str(harness),
             "--mode=callgrind",
         ]
-        rc, out, err = run_cmd(cg_cmd, cwd=ch_dir, timeout_s=180)
+        rc, out, err = run_cmd(cg_cmd, cwd=ch_dir, timeout_s=240)
         if rc != 0:
             raise RuntimeError(f"Valgrind Callgrind failed:\n{out}\n{err}")
         cg_res = parse_last_json_line(out)
-        ir_count = parse_callgrind_ir(cg_path)
+        cg_stats = parse_callgrind_stats(cg_path)
     finally:
         cg_path.unlink(missing_ok=True)
 
-    if ir_count <= 0:
+    if cg_stats["ir"] <= 0:
         raise RuntimeError(f"Callgrind collected 0 instructions for symbol {cfg['symbol']}")
 
     if cg_res.get("checksum") != bench_res.get("checksum"):
@@ -181,7 +229,16 @@ def benchmark_c(challenge: str, sol_path: Path, cfg: dict) -> tuple[dict, str]:
         )
 
     metrics = {
-        "ir_count": ir_count,
+        "weighted_cost": cg_stats["weighted_cost"],
+        "ir": cg_stats["ir"],
+        "l1_misses": cg_stats["l1_misses"],
+        "ll_misses": cg_stats["ll_misses"],
+        "i1mr": cg_stats["i1mr"],
+        "d1mr": cg_stats["d1mr"],
+        "d1mw": cg_stats["d1mw"],
+        "ilmr": cg_stats["ilmr"],
+        "dlmr": cg_stats["dlmr"],
+        "dlmw": cg_stats["dlmw"],
         "median_ns": int(bench_res["median_ns"]),
         "min_ns": int(bench_res["min_ns"]),
         "max_ns": int(bench_res["max_ns"]),
@@ -251,6 +308,7 @@ def main() -> int:
     meta = json.loads((sub_path / "meta.json").read_text(encoding="utf-8"))
     sol_path = sub_path / cfg["solution_file"]
     sol_sha256 = sha256_bytes(sol_path.read_bytes())
+    toolchain = get_toolchain_info()
 
     try:
         if cfg["kind"] == "c":
@@ -266,6 +324,7 @@ def main() -> int:
     tertiary_val = metrics[cfg["tertiary"]]
 
     receipt_core = {
+        "schema_version": SCHEMA_VERSION,
         "challenge": challenge,
         "handle": handle,
         "solution_sha256": sol_sha256,
@@ -273,13 +332,14 @@ def main() -> int:
         "primary_metric": cfg["primary"],
         "primary_value": primary_val,
         "metrics": metrics,
+        "toolchain": toolchain,
     }
     receipt_sha256 = sha256_bytes(
         json.dumps(receipt_core, sort_keys=True, separators=(",", ":")).encode("utf-8")
     )
 
     receipt = {
-        "schema_version": "1.0",
+        "schema_version": SCHEMA_VERSION,
         "status": "VERIFIED",
         "challenge": challenge,
         "handle": handle,
@@ -297,7 +357,8 @@ def main() -> int:
         "checksum": checksum,
         "solution_sha256": sol_sha256,
         "receipt_sha256": receipt_sha256,
-        "runner": f"{platform.system()}-{platform.machine()}",
+        "toolchain": toolchain,
+        "runner": f"{platform.system()}-{toolchain['arch']}",
         "verified_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 

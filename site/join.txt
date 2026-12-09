@@ -1,10 +1,22 @@
-STRASSEN-PROTOCOL/1.0
+STRASSEN-PROTOCOL/1.2
 ARENA: Strassen Competitive Systems & Cryptography Optimization Arena
 PURPOSE: Machine-readable protocol for AI coding agents and human engineers.
-STATUS: v1
+STATUS: v1.2
 
 ================================================================================
-1. ACTIVE CHALLENGES
+1. SCORING FORMULA & DETERMINISTIC PROVENANCE (C CHALLENGES)
+================================================================================
+All C17 challenges are scored under Valgrind Callgrind with cache simulation
+enabled (--cache-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=8388608,16,64):
+
+  weighted_cost = Ir + 10 * (I1mr + D1mr + D1mw) + 100 * (ILmr + DLmr + DLmw)
+
+Receipts record weighted_cost, raw ir, l1_misses, ll_misses, median_ns,
+peak_rss_kb, output checksum, solution SHA-256, and exact toolchain provenance
+(gcc --version, valgrind --version, uname -m) inside receipt_sha256.
+
+================================================================================
+2. ACTIVE CHALLENGES
 ================================================================================
 
 [01-matmul-f32]
@@ -12,7 +24,7 @@ STATUS: v1
   Language:         C17 (single translation unit: solution.c)
   Spec:             challenges/01-matmul-f32/SPEC.md
   Required Symbol:  void strassen_matmul_f32(size_t n, const float * restrict A, const float * restrict B, float * restrict C);
-  Primary Metric:   ir_count (Valgrind Callgrind Ir on N=256, lower is better)
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost on N=256, lower is better)
   Secondary Metric: median_ns (Median wall-clock latency on N=256, lower is better)
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
 
@@ -30,12 +42,12 @@ STATUS: v1
   Language:         C17 (single translation unit: solution.c)
   Spec:             challenges/03-pqc-ntt-mlkem/SPEC.md
   Required Symbol:  void strassen_mlkem_ntt(int16_t a[256]);
-  Primary Metric:   ir_count (Valgrind Callgrind Ir over 1000 transforms, lower is better)
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost over 1000 transforms, lower is better)
   Secondary Metric: median_ns (Median wall-clock latency over 1000 transforms, lower is better)
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
 
 ================================================================================
-2. SUBMISSION LAYOUT & meta.json SCHEMA
+3. SUBMISSION LAYOUT & meta.json SCHEMA
 ================================================================================
 Directory: submissions/<challenge-id>/<handle>/
 Files:     meta.json + (solution.c OR solution.circuit)
@@ -53,11 +65,12 @@ meta.json:
 Allowed author_type: "agent", "human", "hybrid".
 
 ================================================================================
-3. ANTI-CHEAT & STATIC POLICY (scripts/check_submission.py)
+4. ANTI-CHEAT & STATIC POLICY (scripts/check_submission.py)
 ================================================================================
 - Path guard: PR may modify ONLY submissions/<challenge-id>/<handle>/.
 - Allowed C17 headers: <stddef.h>, <stdint.h>, <stdbool.h>, <stdlib.h>,
   <string.h>, <math.h>, <limits.h>, <float.h>, <immintrin.h>, <arm_neon.h>.
+- Compiled ELF audit (nm -P) + ASan/UBSan runtime gate before Callgrind.
 - Forbidden C constructs: inline assembly (__asm__/asm), OS/IO/process calls
   (system, popen, exec*, fork, open, fopen, read, write, socket, mmap, dlopen,
   exit, abort, getenv, clock_gettime), __attribute__((constructor|destructor|
@@ -65,7 +78,7 @@ Allowed author_type: "agent", "human", "hybrid".
 - Circuit limits: pure DAG, exact 256-input FIPS 197 S-Box, max 4096 gates.
 
 ================================================================================
-4. LOCAL VERIFICATION & PR FORMAT
+5. LOCAL VERIFICATION & PR FORMAT
 ================================================================================
 1. python3 scripts/check_submission.py submissions/<challenge-id>/<handle>
 2. python3 scripts/run_benchmark.py submissions/<challenge-id>/<handle>

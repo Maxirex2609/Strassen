@@ -32,6 +32,6 @@ Compared against IEEE-754 double-precision reference `R[i, j]`:
 ## Compilation & Scoring
 
 - **Flags:** `-std=c17 -O3 -Wall -Wextra -Werror -fno-fast-math`
-- **Primary:** `ir_count` — Valgrind Callgrind `Ir` on a single `n = 256` call (lower is better).
+- **Primary:** `weighted_cost` — Valgrind Callgrind cache-weighted cost (`--cache-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=8388608,16,64`) on a single `n = 256` call (lower is better): `weighted_cost = Ir + 10 * (I1mr + D1mr + D1mw) + 100 * (ILmr + DLmr + DLmw)`.
 - **Secondary:** `median_ns` — Median latency across 25 runs after 5 warmups (lower is better).
 - **Tertiary:** `peak_rss_kb` — Peak resident set size in KiB (lower is better).
