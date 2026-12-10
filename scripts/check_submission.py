@@ -16,6 +16,7 @@ VALID_CHALLENGES = {
     "04-keccak-f1600": {"file": "solution.c", "symbol": "strassen_keccak_f1600"},
     "05-rmsnorm-f32": {"file": "solution.c", "symbol": "strassen_rmsnorm_f32"},
     "06-chacha20-block": {"file": "solution.c", "symbol": "strassen_chacha20_block"},
+    "07-utf8-validate": {"file": "solution.c", "symbol": "strassen_utf8_validate"},
 }
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")

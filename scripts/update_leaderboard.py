@@ -101,6 +101,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/06-chacha20-block/SPEC.md",
     },
+    "07-utf8-validate": {
+        "id": "07-utf8-validate",
+        "priority": "P1",
+        "title": "RFC 3629 UTF-8 Validation",
+        "subtitle": "512 KiB mixed ASCII and multi-byte UTF-8 verification",
+        "domain": "Parsing / Text & SIMD",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/07-utf8-validate/SPEC.md",
+    },
 }
 
 

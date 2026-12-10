@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "07-utf8-validate",
+  "approach": "Canonical byte-by-byte RFC 3629 UTF-8 validator reference.",
+  "repo_url": ""
+}

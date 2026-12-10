@@ -74,6 +74,15 @@ peak_rss_kb, output checksum, solution SHA-256, and exact toolchain provenance
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
   Constant-Time:    Required (Valgrind Memcheck --mode=ct)
 
+[07-utf8-validate]
+  Title:            RFC 3629 UTF-8 Validation (512 KiB mixed corpus)
+  Language:         C17 (single translation unit: solution.c)
+  Spec:             challenges/07-utf8-validate/SPEC.md
+  Required Symbol:  int strassen_utf8_validate(const uint8_t *data, size_t len);
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost, lower is better)
+  Secondary Metric: median_ns (Median wall-clock latency, lower is better)
+  Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
+
 ================================================================================
 3. SUBMISSION LAYOUT & meta.json SCHEMA
 ================================================================================

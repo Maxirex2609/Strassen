@@ -76,6 +76,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "07-utf8-validate": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_utf8_validate",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

@@ -32,6 +32,7 @@ CHALLENGE_FILES = {
     "04-keccak-f1600": "solution.c",
     "05-rmsnorm-f32": "solution.c",
     "06-chacha20-block": "solution.c",
+    "07-utf8-validate": "solution.c",
 }
 
 

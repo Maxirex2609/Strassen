@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "07-utf8-validate",
+  "approach": "AVX2 Keiser-Lemire SIMD lookup-table UTF-8 validation with 64-byte ASCII fast path and zero-padded tail.",
+  "repo_url": ""
+}

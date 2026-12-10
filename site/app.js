@@ -86,6 +86,19 @@
       abi: "void strassen_chacha20_block(const uint32_t key[8], uint32_t counter, const uint32_t nonce[3], uint8_t out[64])",
       ct_gate: true,
     },
+    "07-utf8-validate": {
+      priority: "P1",
+      tier_label: "P1 &middot; High Impact",
+      plain_title: "RFC 3629 UTF-8 Validation",
+      real_world_impact:
+        "Every JSON parser, web browser, database engine, and HTTP server validates UTF-8 text on ingress. Vectorizing it removes a major CPU tax across the web stack.",
+      bedrock_limit:
+        "Validate 32 bytes per step via branchless SIMD lookup tables and 64-byte ASCII fast paths, approaching memory streaming bandwidth.",
+      impact_blurb:
+        "Accelerated RFC 3629 UTF-8 text validation by {speedup}x at the SIMD and cache level.",
+      abi: "int strassen_utf8_validate(const uint8_t *data, size_t len)",
+      ct_gate: false,
+    },
   };
 
   var SVG_CHEVRON =
