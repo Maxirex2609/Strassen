@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-10T09:25:03Z",
+  "updated_at": "2026-12-10T09:27:48Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -72,6 +72,21 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/05-rmsnorm-f32/SPEC.md"
+    },
+    "06-chacha20-block": {
+      "id": "06-chacha20-block",
+      "priority": "P1",
+      "title": "RFC 8439 ChaCha20 Block",
+      "subtitle": "20-round 64-byte ARX stream block (2,000-block batch)",
+      "domain": "Symmetric Cryptography / SIMD ARX",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/06-chacha20-block/SPEC.md"
     }
   },
   "entries": {
@@ -515,6 +530,98 @@
         },
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-10T09:25:00Z",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "06-chacha20-block": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "06-chacha20-block",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "4-wide in-register SSSE3 ChaCha20 with pshufb byte-rotations (16/8), lane-aligned diagonal shuffles, and zero branches.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 1373110,
+        "secondary_metric": "median_ns",
+        "secondary_value": 136822,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19584,
+        "metrics": {
+          "weighted_cost": 1373110,
+          "ir": 1152000,
+          "l1_misses": 2011,
+          "ll_misses": 2010,
+          "i1mr": 10,
+          "d1mr": 1,
+          "d1mw": 2000,
+          "ilmr": 10,
+          "dlmr": 1,
+          "dlmw": 1999,
+          "median_ns": 136822,
+          "min_ns": 131208,
+          "max_ns": 194798,
+          "peak_rss_kb": 19584
+        },
+        "checksum": "95bdad063b84da37",
+        "solution_sha256": "35d3f9d695b40090d0e852bb01bda8a217b44291060b9601e7f4341791c19483",
+        "receipt_sha256": "5c7fcd2a879e50df776e768ebc8b570fff12d1f10f824e2d46648de84248ec5a",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:27:48Z",
+        "constant_time": "PASS",
+        "rank": 1,
+        "vs_baseline": 1.971
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "06-chacha20-block",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical RFC 8439 scalar C17 ChaCha20 20-round block reference.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 2705990,
+        "secondary_metric": "median_ns",
+        "secondary_value": 186170,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19328,
+        "metrics": {
+          "weighted_cost": 2705990,
+          "ir": 2484000,
+          "l1_misses": 2019,
+          "ll_misses": 2018,
+          "i1mr": 19,
+          "d1mr": 0,
+          "d1mw": 2000,
+          "ilmr": 19,
+          "dlmr": 0,
+          "dlmw": 1999,
+          "median_ns": 186170,
+          "min_ns": 177031,
+          "max_ns": 238051,
+          "peak_rss_kb": 19328
+        },
+        "checksum": "95bdad063b84da37",
+        "solution_sha256": "61f69b00006ab96ef3f7951b09fdef0ed239137758fcef3219d69c43e0cca998",
+        "receipt_sha256": "b584e1570c27aa93c0172d96a6ae87de6eb0fc35882ed6e341facf14fdca8d08",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:27:45Z",
+        "constant_time": "PASS",
         "rank": 2,
         "vs_baseline": 1.0
       }

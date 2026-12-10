@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "06-chacha20-block",
+  "approach": "Canonical RFC 8439 scalar C17 ChaCha20 20-round block reference.",
+  "repo_url": ""
+}

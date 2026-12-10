@@ -73,6 +73,19 @@
       abi: "void strassen_rmsnorm_f32(size_t rows, size_t cols, const float * restrict x, const float * restrict weight, float * restrict out, float eps)",
       ct_gate: false,
     },
+    "06-chacha20-block": {
+      priority: "P1",
+      tier_label: "P1 &middot; High Impact",
+      plain_title: "RFC 8439 ChaCha20 Block",
+      real_world_impact:
+        "Encrypts TLS 1.3 web traffic, WireGuard VPN tunnels, SSH sessions, and mobile connections on CPUs without AES hardware acceleration.",
+      bedrock_limit:
+        "Pack all four 32-bit state rows into SIMD vector registers with byte-shuffle rotations and zero secret-dependent branches.",
+      impact_blurb:
+        "Accelerated RFC 8439 ChaCha20 encryption by {speedup}x under strict constant-time verification.",
+      abi: "void strassen_chacha20_block(const uint32_t key[8], uint32_t counter, const uint32_t nonce[3], uint8_t out[64])",
+      ct_gate: true,
+    },
   };
 
   var SVG_CHEVRON =

@@ -86,6 +86,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/05-rmsnorm-f32/SPEC.md",
     },
+    "06-chacha20-block": {
+        "id": "06-chacha20-block",
+        "priority": "P1",
+        "title": "RFC 8439 ChaCha20 Block",
+        "subtitle": "20-round 64-byte ARX stream block (2,000-block batch)",
+        "domain": "Symmetric Cryptography / SIMD ARX",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/06-chacha20-block/SPEC.md",
+    },
 }
 
 

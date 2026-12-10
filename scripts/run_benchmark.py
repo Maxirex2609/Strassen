@@ -67,6 +67,15 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "06-chacha20-block": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_chacha20_block",
+        "constant_time": True,
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

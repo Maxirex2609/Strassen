@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "06-chacha20-block",
+  "approach": "4-wide in-register SSSE3 ChaCha20 with pshufb byte-rotations (16/8), lane-aligned diagonal shuffles, and zero branches.",
+  "repo_url": ""
+}

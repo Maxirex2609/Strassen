@@ -31,6 +31,7 @@ CHALLENGE_FILES = {
     "03-pqc-ntt-mlkem": "solution.c",
     "04-keccak-f1600": "solution.c",
     "05-rmsnorm-f32": "solution.c",
+    "06-chacha20-block": "solution.c",
 }
 
 
