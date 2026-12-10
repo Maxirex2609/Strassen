@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-10T09:33:07Z",
+  "updated_at": "2026-12-10T09:35:58Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -102,6 +102,21 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/07-utf8-validate/SPEC.md"
+    },
+    "08-radix-sort-u32": {
+      "id": "08-radix-sort-u32",
+      "priority": "P2",
+      "title": "32-Bit Unsigned Radix Sort",
+      "subtitle": "65,536 uniform random uint32_t keys (256 KiB)",
+      "domain": "Databases / Cache-Aware Sorting",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/08-radix-sort-u32/SPEC.md"
     }
   },
   "entries": {
@@ -727,6 +742,96 @@
         },
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-10T09:33:04Z",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "08-radix-sort-u32": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "08-radix-sort-u32",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "Single-pass fused 4x256 L1-resident histogram with 4x unrolled 8-bit LSD radix scatter and uniform-byte pass skipping.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 4253691,
+        "secondary_metric": "median_ns",
+        "secondary_value": 251409,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 4253691,
+          "ir": 3367631,
+          "l1_misses": 47316,
+          "ll_misses": 4129,
+          "i1mr": 19,
+          "d1mr": 20537,
+          "d1mw": 26760,
+          "ilmr": 19,
+          "dlmr": 0,
+          "dlmw": 4110,
+          "median_ns": 251409,
+          "min_ns": 240233,
+          "max_ns": 295614,
+          "peak_rss_kb": 19456
+        },
+        "checksum": "ee18780d2b68bf57",
+        "solution_sha256": "58e867c8e85b91a954cce5dce3054fbc00629b410fd9ed51093b867649cbd4de",
+        "receipt_sha256": "10d553195e8881fa55150e796395f75320f9fe8f641aa9478c704a51497f0720",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:35:58Z",
+        "rank": 1,
+        "vs_baseline": 3.578
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "08-radix-sort-u32",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical iterative bottom-up merge sort reference using caller-provided scratch buffer.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 15220503,
+        "secondary_metric": "median_ns",
+        "secondary_value": 3608862,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 15220503,
+          "ir": 13497303,
+          "l1_misses": 131200,
+          "ll_misses": 4112,
+          "i1mr": 16,
+          "d1mr": 65621,
+          "d1mw": 65563,
+          "ilmr": 16,
+          "dlmr": 0,
+          "dlmw": 4096,
+          "median_ns": 3608862,
+          "min_ns": 3473188,
+          "max_ns": 3724457,
+          "peak_rss_kb": 19456
+        },
+        "checksum": "ee18780d2b68bf57",
+        "solution_sha256": "5a2147f31f0bd70da55a81ec7d3e0d4f92aaa2a429041138961b75bfe83ef2e8",
+        "receipt_sha256": "75d9b0d683ccea16e8012806c89fb80f8f41ac47f40c0708ba5549634d064413",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:35:56Z",
         "rank": 2,
         "vs_baseline": 1.0
       }

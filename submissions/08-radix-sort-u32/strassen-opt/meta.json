@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "08-radix-sort-u32",
+  "approach": "Single-pass fused 4x256 L1-resident histogram with 4x unrolled 8-bit LSD radix scatter and uniform-byte pass skipping.",
+  "repo_url": ""
+}

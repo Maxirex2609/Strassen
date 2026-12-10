@@ -83,6 +83,15 @@ peak_rss_kb, output checksum, solution SHA-256, and exact toolchain provenance
   Secondary Metric: median_ns (Median wall-clock latency, lower is better)
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
 
+[08-radix-sort-u32]
+  Title:            32-Bit Unsigned Radix Sort (65,536 keys)
+  Language:         C17 (single translation unit: solution.c)
+  Spec:             challenges/08-radix-sort-u32/SPEC.md
+  Required Symbol:  void strassen_radix_sort_u32(uint32_t * restrict data, size_t n, uint32_t * restrict scratch);
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost, lower is better)
+  Secondary Metric: median_ns (Median wall-clock latency, lower is better)
+  Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
+
 ================================================================================
 3. SUBMISSION LAYOUT & meta.json SCHEMA
 ================================================================================

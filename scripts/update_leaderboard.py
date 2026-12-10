@@ -116,6 +116,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/07-utf8-validate/SPEC.md",
     },
+    "08-radix-sort-u32": {
+        "id": "08-radix-sort-u32",
+        "priority": "P2",
+        "title": "32-Bit Unsigned Radix Sort",
+        "subtitle": "65,536 uniform random uint32_t keys (256 KiB)",
+        "domain": "Databases / Cache-Aware Sorting",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/08-radix-sort-u32/SPEC.md",
+    },
 }
 
 

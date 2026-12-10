@@ -99,6 +99,19 @@
       abi: "int strassen_utf8_validate(const uint8_t *data, size_t len)",
       ct_gate: false,
     },
+    "08-radix-sort-u32": {
+      priority: "P2",
+      tier_label: "P2 &middot; Core Impact",
+      plain_title: "32-Bit Unsigned Radix Sort",
+      real_world_impact:
+        "Underpins columnar database query execution, inverted search indices, and GPU/CPU particle and mesh sorting where O(N log N) comparison sorts waste memory bandwidth.",
+      bedrock_limit:
+        "Minimize scatter passes and L1 cache conflict misses across bucket write streams to approach linear memory streaming throughput.",
+      impact_blurb:
+        "Accelerated 32-bit integer sorting by {speedup}x via cache-resident radix distribution.",
+      abi: "void strassen_radix_sort_u32(uint32_t * restrict data, size_t n, uint32_t * restrict scratch)",
+      ct_gate: false,
+    },
   };
 
   var SVG_CHEVRON =

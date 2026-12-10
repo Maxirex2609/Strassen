@@ -84,6 +84,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "08-radix-sort-u32": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_radix_sort_u32",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

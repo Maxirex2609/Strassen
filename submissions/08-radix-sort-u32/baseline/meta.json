@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "08-radix-sort-u32",
+  "approach": "Canonical iterative bottom-up merge sort reference using caller-provided scratch buffer.",
+  "repo_url": ""
+}
