@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "05-rmsnorm-f32",
+  "approach": "4x unrolled 8-wide AVX2+FMA sum-of-squares reduction and vectorized normalization with runtime CPUID dispatch.",
+  "repo_url": ""
+}

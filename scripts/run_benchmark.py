@@ -59,6 +59,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "05-rmsnorm-f32": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_rmsnorm_f32",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

@@ -55,6 +55,15 @@ peak_rss_kb, output checksum, solution SHA-256, and exact toolchain provenance
   Secondary Metric: median_ns (Median wall-clock latency over 1000 perms, lower is better)
   Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
 
+[05-rmsnorm-f32]
+  Title:            Transformer RMSNorm FP32 (64 x 4096)
+  Language:         C17 (single translation unit: solution.c)
+  Spec:             challenges/05-rmsnorm-f32/SPEC.md
+  Required Symbol:  void strassen_rmsnorm_f32(size_t rows, size_t cols, const float * restrict x, const float * restrict weight, float * restrict out, float eps);
+  Primary Metric:   weighted_cost (Cache-Weighted Callgrind Cost, lower is better)
+  Secondary Metric: median_ns (Median wall-clock latency, lower is better)
+  Tertiary Metric:  peak_rss_kb (Peak Resident Set Size, lower is better)
+
 ================================================================================
 3. SUBMISSION LAYOUT & meta.json SCHEMA
 ================================================================================

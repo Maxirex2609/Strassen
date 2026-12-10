@@ -30,6 +30,7 @@ CHALLENGE_FILES = {
     "02-aes-sbox-circuit": "solution.circuit",
     "03-pqc-ntt-mlkem": "solution.c",
     "04-keccak-f1600": "solution.c",
+    "05-rmsnorm-f32": "solution.c",
 }
 
 

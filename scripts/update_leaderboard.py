@@ -71,6 +71,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/04-keccak-f1600/SPEC.md",
     },
+    "05-rmsnorm-f32": {
+        "id": "05-rmsnorm-f32",
+        "priority": "P1",
+        "title": "Transformer RMSNorm (FP32)",
+        "subtitle": "64 x 4096 FP32 activation normalization (eps = 1e-5)",
+        "domain": "LLM Inference / SIMD",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/05-rmsnorm-f32/SPEC.md",
+    },
 }
 
 

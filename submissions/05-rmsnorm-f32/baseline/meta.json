@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "05-rmsnorm-f32",
+  "approach": "Canonical two-pass scalar C17 RMSNorm reference implementation.",
+  "repo_url": ""
+}

@@ -60,6 +60,19 @@
       abi: "void strassen_keccak_f1600(uint64_t state[25])",
       ct_gate: true,
     },
+    "05-rmsnorm-f32": {
+      priority: "P1",
+      tier_label: "P1 &middot; High Impact",
+      plain_title: "Transformer RMSNorm (FP32)",
+      real_world_impact:
+        "Runs twice inside every Transformer layer of modern LLMs (Llama, Mistral, Gemma). Cutting normalization overhead directly speeds up token decoding and lowers memory pressure.",
+      bedrock_limit:
+        "Saturate L1/L2 streaming bandwidth and 8-wide FMA throughput across two cache-hot passes over each hidden vector.",
+      impact_blurb:
+        "Sped up LLM Transformer RMSNorm inference by {speedup}x at the instruction and cache level.",
+      abi: "void strassen_rmsnorm_f32(size_t rows, size_t cols, const float * restrict x, const float * restrict weight, float * restrict out, float eps)",
+      ct_gate: false,
+    },
   };
 
   var SVG_CHEVRON =

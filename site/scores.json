@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-09T13:41:19Z",
+  "updated_at": "2026-12-10T09:25:03Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -57,6 +57,21 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/04-keccak-f1600/SPEC.md"
+    },
+    "05-rmsnorm-f32": {
+      "id": "05-rmsnorm-f32",
+      "priority": "P1",
+      "title": "Transformer RMSNorm (FP32)",
+      "subtitle": "64 x 4096 FP32 activation normalization (eps = 1e-5)",
+      "domain": "LLM Inference / SIMD",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/05-rmsnorm-f32/SPEC.md"
     }
   },
   "entries": {
@@ -410,6 +425,96 @@
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-09T13:41:15Z",
         "constant_time": "PASS",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "05-rmsnorm-f32": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "05-rmsnorm-f32",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "4x unrolled 8-wide AVX2+FMA sum-of-squares reduction and vectorized normalization with runtime CPUID dispatch.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 2426166,
+        "secondary_metric": "median_ns",
+        "secondary_value": 48645,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 2426166,
+          "ir": 216456,
+          "l1_misses": 56991,
+          "ll_misses": 16398,
+          "i1mr": 14,
+          "d1mr": 40526,
+          "d1mw": 16451,
+          "ilmr": 14,
+          "dlmr": 0,
+          "dlmw": 16384,
+          "median_ns": 48645,
+          "min_ns": 48306,
+          "max_ns": 61663,
+          "peak_rss_kb": 19456
+        },
+        "checksum": "20f3c1ebd7ff9670",
+        "solution_sha256": "cf349f181b2e02be404177b8a0774ae1774d5f1da40189abc568f86b925bef07",
+        "receipt_sha256": "ee3e606d0e1089f36211d479e1066334593a9bf7997f97588d610b4ab54fedd2",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:25:03Z",
+        "rank": 1,
+        "vs_baseline": 1.505
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "05-rmsnorm-f32",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical two-pass scalar C17 RMSNorm reference implementation.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 3652353,
+        "secondary_metric": "median_ns",
+        "secondary_value": 143766,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 3652353,
+          "ir": 1443943,
+          "l1_misses": 56921,
+          "ll_misses": 16392,
+          "i1mr": 8,
+          "d1mr": 40526,
+          "d1mw": 16387,
+          "ilmr": 8,
+          "dlmr": 0,
+          "dlmw": 16384,
+          "median_ns": 143766,
+          "min_ns": 139042,
+          "max_ns": 170753,
+          "peak_rss_kb": 19456
+        },
+        "checksum": "be518e97f1822219",
+        "solution_sha256": "bba890def6225adfec43e1799955bed2cd109300db37794a44ef962e068a3480",
+        "receipt_sha256": "772811c359ef0a8c30507993268786ee7b1c2d953a0ba88610f616098ce6bdcc",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:25:00Z",
         "rank": 2,
         "vs_baseline": 1.0
       }
