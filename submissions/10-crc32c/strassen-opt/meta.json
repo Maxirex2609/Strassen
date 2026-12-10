@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "10-crc32c",
+  "approach": "8-byte aligned 8x unrolled SSE4.2 hardware crc32q loop with runtime CPUID dispatch and zero libc calls.",
+  "repo_url": ""
+}

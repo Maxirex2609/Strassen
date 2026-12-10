@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "10-crc32c",
+  "approach": "Canonical byte-at-a-time 256-entry Castagnoli CRC-32C lookup table reference.",
+  "repo_url": ""
+}

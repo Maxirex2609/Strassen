@@ -146,6 +146,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/09-base64-encode/SPEC.md",
     },
+    "10-crc32c": {
+        "id": "10-crc32c",
+        "priority": "P2",
+        "title": "Castagnoli CRC-32C",
+        "subtitle": "512 KiB storage and network integrity checksum",
+        "domain": "Storage / Networking / Hardware CRC",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/10-crc32c/SPEC.md",
+    },
 }
 
 

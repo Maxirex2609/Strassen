@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-10T09:39:17Z",
+  "updated_at": "2026-12-10T09:42:30Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -132,6 +132,21 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/09-base64-encode/SPEC.md"
+    },
+    "10-crc32c": {
+      "id": "10-crc32c",
+      "priority": "P2",
+      "title": "Castagnoli CRC-32C",
+      "subtitle": "512 KiB storage and network integrity checksum",
+      "domain": "Storage / Networking / Hardware CRC",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/10-crc32c/SPEC.md"
     }
   },
   "entries": {
@@ -937,6 +952,96 @@
         },
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-10T09:39:14Z",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "10-crc32c": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "10-crc32c",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "8-byte aligned 8x unrolled SSE4.2 hardware crc32q loop with runtime CPUID dispatch and zero libc calls.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 172867,
+        "secondary_metric": "median_ns",
+        "secondary_value": 44957,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19584,
+        "metrics": {
+          "weighted_cost": 172867,
+          "ir": 90147,
+          "l1_misses": 8202,
+          "ll_misses": 7,
+          "i1mr": 7,
+          "d1mr": 8195,
+          "d1mw": 0,
+          "ilmr": 7,
+          "dlmr": 0,
+          "dlmw": 0,
+          "median_ns": 44957,
+          "min_ns": 42836,
+          "max_ns": 77137,
+          "peak_rss_kb": 19584
+        },
+        "checksum": "cd4b558a",
+        "solution_sha256": "cde5813cabd45e007bbed79a04a1d1478126454e586226681f330af848505571",
+        "receipt_sha256": "eadf5490df5fc9437648afd8e345775c3b750c253ed7d916d0d0322d894e4506",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:42:30Z",
+        "rank": 1,
+        "vs_baseline": 24.749
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "10-crc32c",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical byte-at-a-time 256-entry Castagnoli CRC-32C lookup table reference.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 4278234,
+        "secondary_metric": "median_ns",
+        "secondary_value": 942969,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19328,
+        "metrics": {
+          "weighted_cost": 4278234,
+          "ir": 4194314,
+          "l1_misses": 8212,
+          "ll_misses": 18,
+          "i1mr": 2,
+          "d1mr": 8210,
+          "d1mw": 0,
+          "ilmr": 2,
+          "dlmr": 16,
+          "dlmw": 0,
+          "median_ns": 942969,
+          "min_ns": 926260,
+          "max_ns": 997634,
+          "peak_rss_kb": 19328
+        },
+        "checksum": "cd4b558a",
+        "solution_sha256": "37f9a363aab7aa5d9e8486b7da9d464fb38e31f99713cd6c672ad2ee5111135e",
+        "receipt_sha256": "1b014f04b37b3f2c2e1079f6b59b1c7707381655d89ee1f400349b13b3c46687",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:42:27Z",
         "rank": 2,
         "vs_baseline": 1.0
       }

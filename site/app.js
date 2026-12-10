@@ -125,6 +125,19 @@
       abi: "size_t strassen_base64_encode(const uint8_t * restrict src, size_t len, char * restrict dst)",
       ct_gate: false,
     },
+    "10-crc32c": {
+      priority: "P2",
+      tier_label: "P2 &middot; Core Impact",
+      plain_title: "Castagnoli CRC-32C",
+      real_world_impact:
+        "Protects data integrity on every packet and block across NVMe filesystems (ext4, Btrfs), RocksDB, Kafka, iSCSI, and cloud object storage.",
+      bedrock_limit:
+        "Break the serial crc32q dependency chain via multi-stream parallel polynomial folding (PCLMULQDQ) to saturate memory read bandwidth.",
+      impact_blurb:
+        "Accelerated Castagnoli CRC-32C storage and network checksumming by {speedup}x.",
+      abi: "uint32_t strassen_crc32c(uint32_t init_crc, const uint8_t *data, size_t len)",
+      ct_gate: false,
+    },
   };
 
   var SVG_CHEVRON =

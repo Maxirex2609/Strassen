@@ -100,6 +100,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "10-crc32c": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_crc32c",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

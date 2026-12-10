@@ -19,6 +19,7 @@ VALID_CHALLENGES = {
     "07-utf8-validate": {"file": "solution.c", "symbol": "strassen_utf8_validate"},
     "08-radix-sort-u32": {"file": "solution.c", "symbol": "strassen_radix_sort_u32"},
     "09-base64-encode": {"file": "solution.c", "symbol": "strassen_base64_encode"},
+    "10-crc32c": {"file": "solution.c", "symbol": "strassen_crc32c"},
 }
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
