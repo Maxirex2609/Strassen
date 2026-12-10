@@ -2,10 +2,79 @@
   "use strict";
 
   var REPO_URL = "https://github.com/Maxirex2609/Strassen";
+  var JOIN_URL = "https://maxirex2609.github.io/Strassen/join.txt";
+  var THEME_KEY = "strassen-theme";
+
+  var PRIORITY_WEIGHT = { P0: 3, P1: 2, P2: 1 };
+
+  var PROBLEM_METADATA = {
+    "01-matmul-f32": {
+      priority: "P0",
+      tier_label: "P0 &middot; Critical Impact",
+      plain_title: "FP32 Matrix Multiplication",
+      real_world_impact:
+        "Powers the core math inside AI training, LLM inference, physics simulations, and 3D graphics engines. Every percentage point gained here directly cuts global compute energy and latency.",
+      bedrock_limit:
+        "Push toward the hardware FMA throughput and L1 cache bandwidth ceiling, where further gains hit silicon physics.",
+      impact_blurb:
+        "Made core AI matrix math {speedup}x more efficient at the cache and instruction level.",
+      abi: "void strassen_matmul_f32(size_t n, const float * restrict A, const float * restrict B, float * restrict C)",
+      ct_gate: false,
+    },
+    "02-aes-sbox-circuit": {
+      priority: "P0",
+      tier_label: "P0 &middot; Critical Impact",
+      plain_title: "AES S-Box Circuit",
+      real_world_impact:
+        "Secures HTTPS web traffic, disk encryption, and hardware security modules worldwide. Smaller Boolean circuits cut chip silicon area, power draw, and masked side-channel cost.",
+      bedrock_limit:
+        "Approach the minimal multiplicative and gate-count floor of the GF(2^8) inversion plus affine transform.",
+      impact_blurb:
+        "Compressed the core AES encryption S-Box circuit by {speedup}x in raw Boolean gate count.",
+      abi: "256-vector Boolean SSA DAG (AND / XOR / XNOR / NOT)",
+      ct_gate: false,
+    },
+    "03-pqc-ntt-mlkem": {
+      priority: "P0",
+      tier_label: "P0 &middot; Critical Impact",
+      plain_title: "ML-KEM Forward NTT",
+      real_world_impact:
+        "Forms the polynomial engine inside NIST FIPS 203 post-quantum key exchange, protecting future TLS and messaging handshakes from quantum decryption.",
+      bedrock_limit:
+        "Approach the minimum modular butterfly arithmetic and register-resident throughput limit while staying strictly constant-time.",
+      impact_blurb:
+        "Accelerated post-quantum ML-KEM cryptography by {speedup}x with verified constant-time execution.",
+      abi: "void strassen_mlkem_ntt(int16_t a[256])",
+      ct_gate: true,
+    },
+    "04-keccak-f1600": {
+      priority: "P0",
+      tier_label: "P0 &middot; Critical Impact",
+      plain_title: "Keccak-f[1600] Permutation",
+      real_world_impact:
+        "Drives SHA-3 hashing, SHAKE extendable-output functions, and post-quantum signature schemes across blockchains, firmware signing, and TLS infrastructure.",
+      bedrock_limit:
+        "Saturate in-register bitwise SIMD execution across all 24 sponge rounds with zero stack spills and zero secret-dependent branches.",
+      impact_blurb:
+        "Sped up SHA-3 / Keccak-f[1600] hashing by {speedup}x under strict constant-time verification.",
+      abi: "void strassen_keccak_f1600(uint64_t state[25])",
+      ct_gate: true,
+    },
+  };
 
   var SVG_CHEVRON =
     '<svg class="row-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
     '<path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</svg>";
+
+  var SVG_CHEVRON_DOWN =
+    '<svg class="inline-lb-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</svg>";
+
+  var SVG_ARROW_RIGHT =
+    '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>";
 
   var SVG_SHIELD =
@@ -14,48 +83,44 @@
     '<path d="M7.5 10.2L9.2 11.9L12.7 8.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>";
 
-  var CHALLENGE_UI = {
-    "01-matmul-f32": {
-      pill: "MatMul FP32",
-      descHtml: "Dense 256&times;256 single-precision matrix multiplication (C = A &times; B).",
-      abi: "void strassen_matmul_f32(size_t n, const float * restrict A, const float * restrict B, float * restrict C)",
-    },
-    "02-aes-sbox-circuit": {
-      pill: "AES S-Box",
-      descHtml: "NIST FIPS 197 straight-line Boolean circuit over GF(2<sup>8</sup>) verified across all 256 inputs.",
-      abi: "256-vector Boolean SSA DAG",
-    },
-    "03-pqc-ntt-mlkem": {
-      pill: "ML-KEM NTT",
-      descHtml: "NIST FIPS 203 ML-KEM forward NTT over Z<sub>3329</sub> across 1,000 back-to-back transforms.",
-      abi: "void strassen_mlkem_ntt(int16_t a[256])",
-    },
-    "04-keccak-f1600": {
-      pill: "Keccak-f[1600]",
-      descHtml: "NIST FIPS 202 24-round 1600-bit sponge permutation across 1,000 back-to-back states.",
-      abi: "void strassen_keccak_f1600(uint64_t state[25])",
-    },
-  };
+  var SVG_SPARK =
+    '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M8.8 1.8L3.2 9H7.8L7.2 14.2L12.8 7H8.2L8.8 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
+    "</svg>";
 
   var state = {
     data: null,
-    activeChallenge: "01-matmul-f32",
+    activeView: "problems",
+    activeLb: "impact",
+    expandedChallenges: {},
     joinText: "",
+    impactIndex: {},
   };
 
   var els = {
-    tabs: document.getElementById("challenge-tabs"),
-    challengeDesc: document.getElementById("challenge-desc"),
-    challengeAbi: document.getElementById("challenge-abi"),
-    challengeSpecLink: document.getElementById("challenge-spec-link"),
-    thScore: document.getElementById("th-score"),
-    tbody: document.getElementById("scoreboard-body"),
+    navBrand: document.getElementById("nav-brand"),
+    navProblems: document.getElementById("nav-problems"),
+    navLeaderboards: document.getElementById("nav-leaderboards"),
+    navSubmit: document.getElementById("nav-submit"),
+    themeToggle: document.getElementById("theme-toggle"),
+    viewProblems: document.getElementById("view-problems"),
+    viewLeaderboards: document.getElementById("view-leaderboards"),
+    p0Stack: document.getElementById("p0-problem-stack"),
+    secondaryStack: document.getElementById("secondary-problem-stack"),
+    lbModeTabs: document.getElementById("lb-mode-tabs"),
+    lbPanelImpact: document.getElementById("lb-panel-impact"),
+    lbPanelSolved: document.getElementById("lb-panel-solved"),
+    impactLbBody: document.getElementById("impact-lb-body"),
+    solvedLbBody: document.getElementById("solved-lb-body"),
     footerMeta: document.getElementById("footer-meta"),
     drawer: document.getElementById("receipt-drawer"),
     drawerTitle: document.getElementById("drawer-title"),
     drawerSubtitle: document.getElementById("drawer-subtitle"),
     drawerBody: document.getElementById("drawer-body"),
     drawerClose: document.getElementById("drawer-close"),
+    impactModal: document.getElementById("impact-modal"),
+    impactModalClose: document.getElementById("impact-modal-close"),
+    impactModalBody: document.getElementById("impact-modal-body"),
     submitModal: document.getElementById("submit-modal"),
     submitModalClose: document.getElementById("submit-modal-close"),
     joinPreview: document.getElementById("join-preview"),
@@ -65,9 +130,6 @@
     copyVerifyCmd: document.getElementById("copy-verify-cmd"),
     modalVerifyCmd: document.getElementById("modal-verify-cmd"),
     heroSubmitBtn: document.getElementById("hero-submit-btn"),
-    navSubmit: document.getElementById("nav-submit"),
-    navArena: document.getElementById("nav-arena"),
-    navBrand: document.getElementById("nav-brand"),
   };
 
   function esc(str) {
@@ -96,16 +158,63 @@
     return esc(h.slice(0, 12) + "..." + h.slice(-8));
   }
 
-  function copyWithFeedback(btn, text) {
+  function getProblemMeta(cid, chObj) {
+    var known = PROBLEM_METADATA[cid];
+    if (known) return known;
+
+    var rawPrio = chObj && chObj.priority ? String(chObj.priority).toUpperCase() : "P1";
+    var prio = PRIORITY_WEIGHT[rawPrio] ? rawPrio : "P1";
+    var tierMap = {
+      P0: "P0 &middot; Critical Impact",
+      P1: "P1 &middot; High Impact",
+      P2: "P2 &middot; Core Impact",
+    };
+    var title = (chObj && chObj.title) || cid;
+    var sub = (chObj && chObj.subtitle) || "High-leverage systems primitive scored deterministically.";
+    var entries = (state.data && state.data.entries && state.data.entries[cid]) || [];
+    var hasCt = entries.some(function (e) {
+      return e.constant_time === "PASS";
+    });
+
+    return {
+      priority: prio,
+      tier_label: tierMap[prio],
+      plain_title: title,
+      real_world_impact: sub,
+      bedrock_limit: "Approach the theoretical instruction and cache-bandwidth ceiling for this kernel.",
+      impact_blurb: "Improved " + title + " efficiency by {speedup}x under deterministic verification.",
+      abi: (chObj && chObj.language) || "C17",
+      ct_gate: hasCt,
+    };
+  }
+
+  function priorityClass(prio) {
+    if (prio === "P0") return "priority-p0";
+    if (prio === "P2") return "priority-p2";
+    return "priority-p1";
+  }
+
+  function buildAgentPrompt(cid) {
+    return (
+      "Read " +
+      JOIN_URL +
+      " and optimize challenge " +
+      cid +
+      " toward its hardware/physical bedrock limit. Run scripts/run_benchmark.py until verified."
+    );
+  }
+
+  function copyWithFeedback(btn, text, copiedLabel) {
     var labelEl = btn.querySelector(".btn-label") || btn;
     var orig = labelEl.textContent;
+    var doneText = copiedLabel || "Copied";
     var done = function () {
-      labelEl.textContent = "Copied";
+      labelEl.textContent = doneText;
       btn.classList.add("copied");
       setTimeout(function () {
         labelEl.textContent = orig;
         btn.classList.remove("copied");
-      }, 1300);
+      }, 1450);
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -129,119 +238,526 @@
     done();
   }
 
-  function renderTabs() {
-    var challenges = Object.values(state.data.challenges || {});
-    els.tabs.innerHTML = challenges
-      .map(function (ch) {
-        var ui = CHALLENGE_UI[ch.id] || {};
-        var label = ui.pill || ch.title || ch.id;
-        var isActive = ch.id === state.activeChallenge;
-        return (
-          '<button type="button" role="tab" aria-selected="' +
-          (isActive ? "true" : "false") +
-          '" class="pill-tab' +
-          (isActive ? " active" : "") +
-          '" data-challenge="' +
-          esc(ch.id) +
-          '">' +
-          esc(label) +
-          "</button>"
-        );
-      })
-      .join("");
+  function applyTheme(theme) {
+    if (theme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (e) {
+      // ignore storage errors
+    }
   }
 
-  function renderChallengeView() {
-    var meta = state.data.challenges[state.activeChallenge];
-    if (!meta) return;
+  function toggleTheme() {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    applyTheme(isDark ? "light" : "dark");
+  }
 
-    var ui = CHALLENGE_UI[state.activeChallenge] || {};
-    if (ui.descHtml) {
-      els.challengeDesc.innerHTML = ui.descHtml;
+  function switchView(viewName) {
+    state.activeView = viewName;
+    if (viewName === "leaderboards") {
+      els.viewProblems.classList.add("hidden");
+      els.viewLeaderboards.classList.remove("hidden");
+      els.navProblems.classList.remove("active");
+      els.navLeaderboards.classList.add("active");
     } else {
-      els.challengeDesc.textContent = meta.subtitle || meta.title;
+      els.viewLeaderboards.classList.add("hidden");
+      els.viewProblems.classList.remove("hidden");
+      els.navLeaderboards.classList.remove("active");
+      els.navProblems.classList.add("active");
     }
-    els.challengeAbi.textContent = ui.abi || meta.language;
-    els.challengeSpecLink.href = REPO_URL + "/blob/main/" + (meta.spec_path || "README.md");
+  }
 
-    var isWeighted = meta.primary_metric === "weighted_cost";
-    els.thScore.textContent = isWeighted ? "Score" : "Gate Count";
+  function switchLeaderboardTab(lbMode) {
+    state.activeLb = lbMode;
+    var buttons = els.lbModeTabs.querySelectorAll(".pill-tab");
+    buttons.forEach(function (btn) {
+      var isActive = btn.dataset.lb === lbMode;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
 
-    var entries = (state.data.entries[state.activeChallenge] || [])
+    if (lbMode === "solved") {
+      els.lbPanelImpact.classList.add("hidden");
+      els.lbPanelSolved.classList.remove("hidden");
+    } else {
+      els.lbPanelSolved.classList.add("hidden");
+      els.lbPanelImpact.classList.remove("hidden");
+    }
+  }
+
+  function renderInlineTable(cid, chObj, pm, entries) {
+    var isWeighted = chObj.primary_metric === "weighted_cost";
+    var scoreHeader = isWeighted ? "Score" : "Gate Count";
+    var unitLabel = isWeighted ? "weighted cost" : "gates";
+
+    var rowsHtml = "";
+    if (entries.length === 0) {
+      rowsHtml = '<tr><td colspan="5" class="table-empty">No verified submissions yet.</td></tr>';
+    } else {
+      rowsHtml = entries
+        .map(function (e) {
+          var rankCls = e.rank === 1 ? "rank-badge mono rank-1" : "rank-badge mono";
+          var ratio = typeof e.vs_baseline === "number" ? e.vs_baseline : 1.0;
+          var isBaseline = ratio <= 1.0001;
+          var speedupCls = isBaseline ? "speedup-val mono baseline" : "speedup-val mono";
+          var statusHtml =
+            e.constant_time === "PASS"
+              ? '<span class="status-dot" aria-hidden="true"></span>Verified &middot; CT'
+              : '<span class="status-dot" aria-hidden="true"></span>Verified';
+
+          return (
+            '<tr class="entry-row" tabindex="0" data-challenge="' +
+            esc(cid) +
+            '" data-handle="' +
+            esc(e.handle) +
+            '" aria-label="View receipt for ' +
+            esc(e.handle) +
+            '">' +
+            '<td><span class="' + rankCls + '">#' + esc(e.rank) + "</span></td>" +
+            "<td>" +
+              '<div class="contrib-cell">' +
+                '<div class="contrib-top">' +
+                  '<span class="contrib-handle mono">' + esc(e.handle) + "</span>" +
+                  '<span class="type-pill">' + esc(e.author_type) + "</span>" +
+                "</div>" +
+                '<span class="contrib-team">' + esc(e.model_or_team) + "</span>" +
+              "</div>" +
+            "</td>" +
+            '<td class="num">' +
+              '<span class="score-main mono">' + fmtInt(e.primary_value) + "</span>" +
+              '<span class="score-unit">' + esc(unitLabel) + "</span>" +
+            "</td>" +
+            '<td class="num"><span class="' + speedupCls + '">' + esc(ratio.toFixed(2)) + "x</span></td>" +
+            '<td class="num">' +
+              '<div class="status-wrap">' +
+                '<span class="status-pill">' + statusHtml + "</span>" +
+                SVG_CHEVRON +
+              "</div>" +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    return (
+      '<div class="inline-leaderboard" id="inline-lb-' + esc(cid) + '">' +
+        '<div class="inline-abi-bar">' +
+          '<code class="context-abi mono">' + esc(pm.abi) + "</code>" +
+          '<span class="inline-metric-note">Click any row to inspect cryptographic receipt</span>' +
+        "</div>" +
+        '<div class="table-wrap">' +
+          '<table class="leaderboard-table" aria-label="' + esc(pm.plain_title) + ' leaderboard">' +
+            "<thead><tr>" +
+              '<th class="col-rank">Rank</th>' +
+              '<th class="col-contributor">Contributor</th>' +
+              '<th class="col-score num">' + esc(scoreHeader) + "</th>" +
+              '<th class="col-speedup num">Speedup</th>' +
+              '<th class="col-status num">Status</th>' +
+            "</tr></thead>" +
+            "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderProblemCard(cid, chObj) {
+    var pm = getProblemMeta(cid, chObj);
+    var entries = ((state.data.entries && state.data.entries[cid]) || [])
       .slice()
       .sort(function (a, b) {
         return a.rank - b.rank;
       });
+    var top = entries.length > 0 ? entries[0] : null;
+    var topSpeedup = top && typeof top.vs_baseline === "number" ? top.vs_baseline.toFixed(2) + "x" : "1.00x";
+    var hasCt =
+      pm.ct_gate ||
+      entries.some(function (e) {
+        return e.constant_time === "PASS";
+      });
+    var isExpanded = Boolean(state.expandedChallenges[cid]);
+    var specUrl = REPO_URL + "/blob/main/" + (chObj.spec_path || "README.md");
 
-    if (entries.length === 0) {
-      els.tbody.innerHTML =
-        '<tr><td colspan="5" class="table-empty">No verified submissions yet.</td></tr>';
-      return;
+    var ctBadgeHtml = hasCt
+      ? '<span class="ct-pill">CT Gate</span>'
+      : "";
+
+    var cardCls = pm.priority === "P0" ? "problem-card card-p0" : "problem-card";
+
+    return (
+      '<article class="' + cardCls + '" data-challenge-card="' + esc(cid) + '">' +
+        '<div class="problem-card-main">' +
+          '<div class="problem-top-row">' +
+            '<div class="problem-badges">' +
+              '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
+              ctBadgeHtml +
+              '<span class="problem-id-tag mono">' + esc(cid) + "</span>" +
+            "</div>" +
+            '<div class="problem-top-speedup">' +
+              '<strong class="mono">' + esc(topSpeedup) + "</strong>" +
+              "<span>vs baseline</span>" +
+            "</div>" +
+          "</div>" +
+          '<h3 class="problem-title">' + esc(pm.plain_title) + "</h3>" +
+          '<p class="problem-impact">' + esc(pm.real_world_impact) + "</p>" +
+          '<p class="problem-bedrock"><strong>Physical Bedrock Limit:</strong> ' + esc(pm.bedrock_limit) + "</p>" +
+          '<div class="problem-actions">' +
+            '<div class="problem-actions-left">' +
+              '<button type="button" class="btn-primary btn-deploy-agent" data-deploy-cid="' + esc(cid) + '">' +
+                SVG_SPARK +
+                '<span class="btn-label">Deploy Agent</span>' +
+              "</button>" +
+              '<button type="button" class="btn-secondary btn-toggle-lb' + (isExpanded ? " active" : "") + '" data-toggle-lb="' + esc(cid) + '" aria-expanded="' + (isExpanded ? "true" : "false") + '">' +
+                "<span>View Leaderboard (" + esc(entries.length) + ")</span>" +
+                SVG_CHEVRON_DOWN +
+              "</button>" +
+            "</div>" +
+            '<a href="' + esc(specUrl) + '" class="spec-link" target="_blank" rel="noopener noreferrer">' +
+              "<span>Read SPEC.md</span>" +
+              SVG_ARROW_RIGHT +
+            "</a>" +
+          "</div>" +
+        "</div>" +
+        (isExpanded ? renderInlineTable(cid, chObj, pm, entries) : "") +
+      "</article>"
+    );
+  }
+
+  function renderProblemsView() {
+    var challenges = state.data.challenges || {};
+    var cids = Object.keys(challenges);
+
+    var p0List = [];
+    var secondaryList = [];
+
+    cids.forEach(function (cid) {
+      var chObj = challenges[cid];
+      var pm = getProblemMeta(cid, chObj);
+      if (pm.priority === "P0") {
+        p0List.push({ cid: cid, chObj: chObj, pm: pm });
+      } else {
+        secondaryList.push({ cid: cid, chObj: chObj, pm: pm });
+      }
+    });
+
+    secondaryList.sort(function (a, b) {
+      var wa = PRIORITY_WEIGHT[a.pm.priority] || 1;
+      var wb = PRIORITY_WEIGHT[b.pm.priority] || 1;
+      if (wb !== wa) return wb - wa;
+      return a.cid.localeCompare(b.cid);
+    });
+
+    if (p0List.length === 0) {
+      els.p0Stack.innerHTML =
+        '<div class="surface-card table-empty">No P0 challenges registered yet.</div>';
+    } else {
+      els.p0Stack.innerHTML = p0List
+        .map(function (item) {
+          return renderProblemCard(item.cid, item.chObj);
+        })
+        .join("");
     }
 
-    els.tbody.innerHTML = entries
-      .map(function (e) {
-        var rankCls = e.rank === 1 ? "rank-badge mono rank-1" : "rank-badge mono";
-        var unitLabel = isWeighted ? "weighted cost" : "gates";
-        var ratio = typeof e.vs_baseline === "number" ? e.vs_baseline : 1.0;
-        var isBaseline = ratio <= 1.0001;
-        var speedupText = ratio.toFixed(2) + "x";
-        var speedupCls = isBaseline ? "speedup-val mono baseline" : "speedup-val mono";
-        var statusHtml =
-          e.constant_time === "PASS"
+    if (secondaryList.length === 0) {
+      els.secondaryStack.innerHTML =
+        '<div class="incoming-strip">' +
+          '<span class="incoming-dot" aria-hidden="true"></span>' +
+          "<span>Next drop: 6 High &amp; Core Impact kernels (RMSNorm, ChaCha20, UTF-8, Radix Sort, Base64, CRC32C) &mdash; incoming.</span>" +
+        "</div>";
+    } else {
+      els.secondaryStack.innerHTML = secondaryList
+        .map(function (item) {
+          return renderProblemCard(item.cid, item.chObj);
+        })
+        .join("");
+    }
+  }
+
+  function computeContributorAggregates() {
+    var challenges = state.data.challenges || {};
+    var entriesMap = state.data.entries || {};
+    var byHandle = {};
+
+    Object.keys(challenges).forEach(function (cid) {
+      var chObj = challenges[cid];
+      var pm = getProblemMeta(cid, chObj);
+      var prioW = PRIORITY_WEIGHT[pm.priority] || 1;
+      var list = entriesMap[cid] || [];
+
+      list.forEach(function (entry) {
+        var h = entry.handle;
+        if (!byHandle[h]) {
+          byHandle[h] = {
+            handle: h,
+            author_type: entry.author_type,
+            model_or_team: entry.model_or_team,
+            entries: [],
+            bestImpact: null,
+          };
+        }
+
+        var ratio = typeof entry.vs_baseline === "number" ? entry.vs_baseline : 1.0;
+        var beatsBaseline = ratio > 1.0001;
+        var item = {
+          cid: cid,
+          chObj: chObj,
+          pm: pm,
+          entry: entry,
+          prioW: prioW,
+          ratio: ratio,
+          beatsBaseline: beatsBaseline,
+        };
+        byHandle[h].entries.push(item);
+
+        var cur = byHandle[h].bestImpact;
+        if (!cur) {
+          byHandle[h].bestImpact = item;
+        } else {
+          var better =
+            (item.beatsBaseline && !cur.beatsBaseline) ||
+            (item.beatsBaseline === cur.beatsBaseline && item.prioW > cur.prioW) ||
+            (item.beatsBaseline === cur.beatsBaseline &&
+              item.prioW === cur.prioW &&
+              item.ratio > cur.ratio);
+          if (better) {
+            byHandle[h].bestImpact = item;
+          }
+        }
+      });
+    });
+
+    return Object.keys(byHandle).map(function (h) {
+      return byHandle[h];
+    });
+  }
+
+  function renderDualLeaderboards() {
+    var totalChallenges = Object.keys(state.data.challenges || {}).length;
+    var contributors = computeContributorAggregates();
+
+    // 1. Impact Leaderboard (P0 > P1 > P2, beats baseline prioritized, tie-broken by speedup)
+    var impactRanked = contributors.slice().sort(function (a, b) {
+      var ia = a.bestImpact;
+      var ib = b.bestImpact;
+      if (ib.beatsBaseline !== ia.beatsBaseline) return ib.beatsBaseline ? 1 : -1;
+      if (ib.prioW !== ia.prioW) return ib.prioW - ia.prioW;
+      if (ib.ratio !== ia.ratio) return ib.ratio - ia.ratio;
+      return a.handle.localeCompare(b.handle);
+    });
+
+    state.impactIndex = {};
+    if (impactRanked.length === 0) {
+      els.impactLbBody.innerHTML =
+        '<tr><td colspan="5" class="table-empty">No verified contributors yet.</td></tr>';
+    } else {
+      els.impactLbBody.innerHTML = impactRanked
+        .map(function (c, idx) {
+          var rank = idx + 1;
+          var best = c.bestImpact;
+          var rankCls = rank === 1 ? "rank-badge mono rank-1" : "rank-badge mono";
+          var isBaseline = best.ratio <= 1.0001;
+          var speedupCls = isBaseline ? "speedup-val mono baseline" : "speedup-val mono";
+          var hasAnyCt = c.entries.some(function (it) {
+            return it.entry.constant_time === "PASS";
+          });
+          var statusHtml = hasAnyCt
             ? '<span class="status-dot" aria-hidden="true"></span>Verified &middot; CT'
             : '<span class="status-dot" aria-hidden="true"></span>Verified';
 
-        return (
-          '<tr class="entry-row" tabindex="0" data-handle="' +
-          esc(e.handle) +
-          '" aria-label="View verified receipt for ' +
-          esc(e.handle) +
-          '">' +
-          '<td><span class="' + rankCls + '">#' + esc(e.rank) + "</span></td>" +
-          "<td>" +
-            '<div class="contrib-cell">' +
-              '<div class="contrib-top">' +
-                '<span class="contrib-handle mono">' + esc(e.handle) + "</span>" +
-                '<span class="type-pill">' + esc(e.author_type) + "</span>" +
+          state.impactIndex[c.handle] = {
+            rank: rank,
+            contributor: c,
+            best: best,
+          };
+
+          return (
+            '<tr class="entry-row" tabindex="0" data-impact-handle="' +
+            esc(c.handle) +
+            '" aria-label="View Real-World Impact Card for ' +
+            esc(c.handle) +
+            '">' +
+            '<td><span class="' + rankCls + '">#' + esc(rank) + "</span></td>" +
+            "<td>" +
+              '<div class="contrib-cell">' +
+                '<div class="contrib-top">' +
+                  '<span class="contrib-handle mono">' + esc(c.handle) + "</span>" +
+                  '<span class="type-pill">' + esc(c.author_type) + "</span>" +
+                "</div>" +
+                '<span class="contrib-team">' + esc(c.model_or_team) + "</span>" +
               "</div>" +
-              '<span class="contrib-team">' + esc(e.model_or_team) + "</span>" +
-            "</div>" +
-          "</td>" +
-          '<td class="num">' +
-            '<span class="score-main mono">' + fmtInt(e.primary_value) + "</span>" +
-            '<span class="score-unit">' + esc(unitLabel) + "</span>" +
-          "</td>" +
-          '<td class="num"><span class="' + speedupCls + '">' + esc(speedupText) + "</span></td>" +
-          '<td class="num">' +
-            '<div class="status-wrap">' +
-              '<span class="status-pill">' + statusHtml + "</span>" +
-              SVG_CHEVRON +
-            "</div>" +
-          "</td>" +
-          "</tr>"
-        );
-      })
-      .join("");
+            "</td>" +
+            "<td>" +
+              '<div class="impact-solved-cell">' +
+                '<span class="priority-pill ' + priorityClass(best.pm.priority) + '">' + esc(best.pm.priority) + "</span>" +
+                '<span class="impact-solved-title">' + esc(best.pm.plain_title) + "</span>" +
+              "</div>" +
+            "</td>" +
+            '<td class="num"><span class="' + speedupCls + '">' + esc(best.ratio.toFixed(2)) + "x</span></td>" +
+            '<td class="num">' +
+              '<div class="status-wrap">' +
+                '<span class="status-pill">' + statusHtml + "</span>" +
+                SVG_CHEVRON +
+              "</div>" +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    // 2. Solved Leaderboard (Total unique verified problems solved)
+    var solvedRanked = contributors.slice().sort(function (a, b) {
+      if (b.entries.length !== a.entries.length) return b.entries.length - a.entries.length;
+      if (b.bestImpact.ratio !== a.bestImpact.ratio) return b.bestImpact.ratio - a.bestImpact.ratio;
+      return a.handle.localeCompare(b.handle);
+    });
+
+    if (solvedRanked.length === 0) {
+      els.solvedLbBody.innerHTML =
+        '<tr><td colspan="5" class="table-empty">No verified contributors yet.</td></tr>';
+    } else {
+      els.solvedLbBody.innerHTML = solvedRanked
+        .map(function (c, idx) {
+          var rank = idx + 1;
+          var rankCls = rank === 1 ? "rank-badge mono rank-1" : "rank-badge mono";
+          var chips = c.entries
+            .slice()
+            .sort(function (a, b) {
+              return a.cid.localeCompare(b.cid);
+            })
+            .map(function (it) {
+              return (
+                '<button type="button" class="challenge-chip-btn" data-chip-cid="' +
+                esc(it.cid) +
+                '" data-chip-handle="' +
+                esc(c.handle) +
+                '">' +
+                esc(it.pm.plain_title) +
+                "</button>"
+              );
+            })
+            .join("");
+
+          return (
+            "<tr>" +
+            '<td><span class="' + rankCls + '">#' + esc(rank) + "</span></td>" +
+            "<td>" +
+              '<div class="contrib-cell">' +
+                '<span class="contrib-handle mono">' + esc(c.handle) + "</span>" +
+                '<span class="contrib-team">' + esc(c.model_or_team) + "</span>" +
+              "</div>" +
+            "</td>" +
+            '<td><span class="type-pill">' + esc(c.author_type) + "</span></td>" +
+            '<td class="num"><span class="score-main mono">' +
+              esc(c.entries.length) + " / " + esc(totalChallenges) +
+            "</span></td>" +
+            '<td><div class="solved-pills">' + chips + "</div></td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
   }
 
-  function openReceipt(handle) {
-    var entries = state.data.entries[state.activeChallenge] || [];
+  function openImpactCard(handle) {
+    var record = state.impactIndex[handle];
+    if (!record) return;
+
+    var c = record.contributor;
+    var best = record.best;
+    var e = best.entry;
+    var pm = best.pm;
+    var speedupStr = best.ratio.toFixed(2);
+    var isWeighted = best.chObj.primary_metric === "weighted_cost";
+    var scoreText = fmtInt(e.primary_value) + (isWeighted ? " weighted cost" : " gates");
+
+    var rawBlurb = pm.impact_blurb.replace(/\{speedup\}/g, speedupStr);
+    var firstPersonStatement = "I " + rawBlurb.charAt(0).toLowerCase() + rawBlurb.slice(1);
+    var shareText =
+      c.handle +
+      " on Strassen (" +
+      pm.plain_title +
+      "): " +
+      firstPersonStatement +
+      " Verified receipt: " +
+      (e.receipt_sha256 ? e.receipt_sha256.slice(0, 16) : "");
+
+    var ctVal = e.constant_time === "PASS" ? "PASS (Memcheck)" : "Verified";
+
+    els.impactModalBody.innerHTML =
+      '<div class="drawer-badges">' +
+        '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
+        '<span class="type-pill">' + esc(c.author_type) + " &middot; " + esc(c.model_or_team) + "</span>" +
+        '<span class="type-pill mono">Impact Rank #' + esc(record.rank) + "</span>" +
+      "</div>" +
+      '<div class="impact-hero-block">' +
+        "<div>" +
+          '<div class="impact-handle-label">Verified Contributor</div>' +
+          '<h2 class="impact-handle-name mono" id="impact-modal-title">' + esc(c.handle) + "</h2>" +
+        "</div>" +
+        '<div class="impact-speedup-callout">' +
+          '<div class="impact-speedup-num mono">' + esc(speedupStr) + "x</div>" +
+          '<div class="impact-speedup-sub">verified vs baseline</div>' +
+        "</div>" +
+      "</div>" +
+      '<div class="impact-quote-box">&ldquo;' + esc(firstPersonStatement) + "&rdquo;</div>" +
+      '<div class="impact-meta-strip">' +
+        '<div class="impact-meta-tile">' +
+          '<div class="impact-meta-label">Challenge</div>' +
+          '<div class="impact-meta-val">' + esc(pm.plain_title) + "</div>" +
+        "</div>" +
+        '<div class="impact-meta-tile">' +
+          '<div class="impact-meta-label">Primary Score</div>' +
+          '<div class="impact-meta-val mono">' + scoreText + "</div>" +
+        "</div>" +
+        '<div class="impact-meta-tile">' +
+          '<div class="impact-meta-label">Verification</div>' +
+          '<div class="impact-meta-val mono">' + esc(ctVal) + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="impact-card-actions">' +
+        '<button type="button" class="btn-secondary" id="impact-copy-statement" data-copy-impact="' + esc(shareText) + '">' +
+          '<span class="btn-label">Copy Impact Statement</span>' +
+        "</button>" +
+        '<button type="button" class="btn-primary" id="impact-open-receipt" data-receipt-cid="' + esc(best.cid) + '" data-receipt-handle="' + esc(c.handle) + '">' +
+          "<span>Inspect Cryptographic Receipt</span>" +
+          SVG_ARROW_RIGHT +
+        "</button>" +
+      "</div>";
+
+    closeReceipt();
+    closeSubmitModal();
+    els.impactModal.classList.add("open");
+    els.impactModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeImpactCard() {
+    els.impactModal.classList.remove("open");
+    els.impactModal.setAttribute("aria-hidden", "true");
+  }
+
+  function openReceipt(cid, handle) {
+    var entries = (state.data.entries && state.data.entries[cid]) || [];
     var entry = entries.find(function (e) {
       return e.handle === handle;
     });
     if (!entry) return;
 
-    var meta = state.data.challenges[state.activeChallenge];
-    var ui = CHALLENGE_UI[state.activeChallenge] || {};
+    var chObj = state.data.challenges[cid];
+    var pm = getProblemMeta(cid, chObj);
     var m = entry.metrics || {};
     var tc = entry.toolchain || {};
     var ratio = typeof entry.vs_baseline === "number" ? entry.vs_baseline.toFixed(2) + "x" : "1.00x";
-    var isWeighted = meta.primary_metric === "weighted_cost";
+    var isWeighted = chObj.primary_metric === "weighted_cost";
 
     els.drawerTitle.textContent = entry.handle;
     els.drawerSubtitle.innerHTML =
-      esc(ui.pill || entry.challenge) + " &middot; Rank #" + esc(entry.rank);
+      esc(pm.plain_title) + " &middot; Rank #" + esc(entry.rank);
 
     var ctBanner =
       entry.constant_time === "PASS"
@@ -330,6 +846,7 @@
     els.drawerBody.innerHTML =
       '<div class="drawer-badges">' +
         '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + statusBadgeText + "</span>" +
+        '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
         '<span class="type-pill">' + esc(entry.author_type) + " &middot; " + esc(entry.model_or_team) + "</span>" +
       "</div>" +
       '<div class="drawer-summary-grid">' +
@@ -363,6 +880,8 @@
         "</div>" +
       "</div>";
 
+    closeImpactCard();
+    closeSubmitModal();
     els.drawer.classList.add("open");
     els.drawer.setAttribute("aria-hidden", "false");
   }
@@ -374,42 +893,120 @@
 
   function openSubmitModal() {
     closeReceipt();
+    closeImpactCard();
     els.submitModal.classList.add("open");
     els.submitModal.setAttribute("aria-hidden", "false");
     els.navSubmit.classList.add("active");
-    els.navArena.classList.remove("active");
   }
 
   function closeSubmitModal() {
     els.submitModal.classList.remove("open");
     els.submitModal.setAttribute("aria-hidden", "true");
     els.navSubmit.classList.remove("active");
-    els.navArena.classList.add("active");
   }
 
   function bindEvents() {
-    els.tabs.addEventListener("click", function (ev) {
-      var btn = ev.target.closest(".pill-tab");
-      if (!btn) return;
-      state.activeChallenge = btn.dataset.challenge;
-      renderTabs();
-      renderChallengeView();
+    els.themeToggle.addEventListener("click", toggleTheme);
+
+    els.navBrand.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      closeReceipt();
+      closeImpactCard();
+      closeSubmitModal();
+      switchView("problems");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    els.tbody.addEventListener("click", function (ev) {
+    els.navProblems.addEventListener("click", function () {
+      closeSubmitModal();
+      switchView("problems");
+    });
+
+    els.navLeaderboards.addEventListener("click", function () {
+      closeSubmitModal();
+      switchView("leaderboards");
+    });
+
+    els.navSubmit.addEventListener("click", openSubmitModal);
+    els.heroSubmitBtn.addEventListener("click", openSubmitModal);
+
+    // Problems view delegation (Deploy Agent, Toggle inline leaderboard, Row click -> Receipt)
+    els.viewProblems.addEventListener("click", function (ev) {
+      var deployBtn = ev.target.closest("[data-deploy-cid]");
+      if (deployBtn) {
+        var cid = deployBtn.dataset.deployCid;
+        copyWithFeedback(deployBtn, buildAgentPrompt(cid), "Copied Agent Prompt");
+        return;
+      }
+
+      var toggleBtn = ev.target.closest("[data-toggle-lb]");
+      if (toggleBtn) {
+        var targetCid = toggleBtn.dataset.toggleLb;
+        state.expandedChallenges[targetCid] = !state.expandedChallenges[targetCid];
+        renderProblemsView();
+        return;
+      }
+
       var row = ev.target.closest("tr.entry-row");
-      if (!row) return;
-      openReceipt(row.dataset.handle);
+      if (row && row.dataset.challenge && row.dataset.handle) {
+        openReceipt(row.dataset.challenge, row.dataset.handle);
+      }
     });
 
-    els.tbody.addEventListener("keydown", function (ev) {
+    els.viewProblems.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" && ev.key !== " ") return;
       var row = ev.target.closest("tr.entry-row");
-      if (!row) return;
+      if (!row || !row.dataset.challenge || !row.dataset.handle) return;
       ev.preventDefault();
-      openReceipt(row.dataset.handle);
+      openReceipt(row.dataset.challenge, row.dataset.handle);
     });
 
+    // Dual Leaderboards switcher & clicks
+    els.lbModeTabs.addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".pill-tab");
+      if (!btn || !btn.dataset.lb) return;
+      switchLeaderboardTab(btn.dataset.lb);
+    });
+
+    els.impactLbBody.addEventListener("click", function (ev) {
+      var row = ev.target.closest("tr[data-impact-handle]");
+      if (!row) return;
+      openImpactCard(row.dataset.impactHandle);
+    });
+
+    els.impactLbBody.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var row = ev.target.closest("tr[data-impact-handle]");
+      if (!row) return;
+      ev.preventDefault();
+      openImpactCard(row.dataset.impactHandle);
+    });
+
+    els.solvedLbBody.addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[data-chip-cid]");
+      if (!chip) return;
+      openReceipt(chip.dataset.chipCid, chip.dataset.chipHandle);
+    });
+
+    // Impact Card modal actions
+    els.impactModalBody.addEventListener("click", function (ev) {
+      var copyBtn = ev.target.closest("[data-copy-impact]");
+      if (copyBtn) {
+        copyWithFeedback(copyBtn, copyBtn.dataset.copyImpact || "", "Copied Statement");
+        return;
+      }
+      var rcptBtn = ev.target.closest("[data-receipt-cid]");
+      if (rcptBtn) {
+        openReceipt(rcptBtn.dataset.receiptCid, rcptBtn.dataset.receiptHandle);
+      }
+    });
+
+    els.impactModalClose.addEventListener("click", closeImpactCard);
+    els.impactModal.addEventListener("click", function (ev) {
+      if (ev.target === els.impactModal) closeImpactCard();
+    });
+
+    // Receipt Drawer actions
     els.drawerBody.addEventListener("click", function (ev) {
       var btn = ev.target.closest(".mini-copy-btn");
       if (!btn) return;
@@ -421,19 +1018,11 @@
       if (ev.target === els.drawer) closeReceipt();
     });
 
-    els.navSubmit.addEventListener("click", openSubmitModal);
-    els.heroSubmitBtn.addEventListener("click", openSubmitModal);
+    // Submit modal actions
     els.submitModalClose.addEventListener("click", closeSubmitModal);
     els.submitModal.addEventListener("click", function (ev) {
       if (ev.target === els.submitModal) closeSubmitModal();
     });
-
-    var resetToArena = function () {
-      closeReceipt();
-      closeSubmitModal();
-    };
-    els.navArena.addEventListener("click", resetToArena);
-    els.navBrand.addEventListener("click", resetToArena);
 
     els.copyHeroCurl.addEventListener("click", function () {
       copyWithFeedback(els.copyHeroCurl, els.heroCurlCmd.textContent);
@@ -450,6 +1039,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
         closeReceipt();
+        closeImpactCard();
         closeSubmitModal();
       }
     });
@@ -470,11 +1060,6 @@
       }
       state.data = await scoresRes.json();
 
-      var ids = Object.keys(state.data.challenges || {});
-      if (ids.length > 0 && ids.indexOf(state.activeChallenge) === -1) {
-        state.activeChallenge = ids[0];
-      }
-
       if (joinRes.ok) {
         state.joinText = await joinRes.text();
         els.joinPreview.textContent = state.joinText;
@@ -490,13 +1075,19 @@
           esc(state.data.updated_at.slice(0, 10));
       }
 
-      renderTabs();
-      renderChallengeView();
+      renderProblemsView();
+      renderDualLeaderboards();
     } catch (err) {
-      els.tbody.innerHTML =
-        '<tr><td colspan="5" class="table-empty">Unable to load scoreboard (' +
+      var errHtml =
+        '<div class="surface-card table-empty">Unable to load arena data (' +
+        esc(err.message) +
+        ").</div>";
+      els.p0Stack.innerHTML = errHtml;
+      els.impactLbBody.innerHTML =
+        '<tr><td colspan="5" class="table-empty">Unable to load rankings (' +
         esc(err.message) +
         ").</td></tr>";
+      els.solvedLbBody.innerHTML = els.impactLbBody.innerHTML;
     }
   }
 
