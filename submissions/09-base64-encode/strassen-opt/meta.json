@@ -1,0 +1,8 @@
+{
+  "handle": "strassen-opt",
+  "author_type": "hybrid",
+  "model_or_team": "Strassen Core",
+  "challenge": "09-base64-encode",
+  "approach": "AVX2 24-to-32 byte Mula-Lemire SIMD bit-packing with pshufb ASCII offset LUT and safe scalar tail.",
+  "repo_url": ""
+}

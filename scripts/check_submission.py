@@ -18,6 +18,7 @@ VALID_CHALLENGES = {
     "06-chacha20-block": {"file": "solution.c", "symbol": "strassen_chacha20_block"},
     "07-utf8-validate": {"file": "solution.c", "symbol": "strassen_utf8_validate"},
     "08-radix-sort-u32": {"file": "solution.c", "symbol": "strassen_radix_sort_u32"},
+    "09-base64-encode": {"file": "solution.c", "symbol": "strassen_base64_encode"},
 }
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")

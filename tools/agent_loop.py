@@ -34,6 +34,7 @@ CHALLENGE_FILES = {
     "06-chacha20-block": "solution.c",
     "07-utf8-validate": "solution.c",
     "08-radix-sort-u32": "solution.c",
+    "09-base64-encode": "solution.c",
 }
 
 

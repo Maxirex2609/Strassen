@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "updated_at": "2026-12-10T09:35:58Z",
+  "updated_at": "2026-12-10T09:39:17Z",
   "challenges": {
     "01-matmul-f32": {
       "id": "01-matmul-f32",
@@ -117,6 +117,21 @@
       "tertiary_metric": "peak_rss_kb",
       "tertiary_label": "Peak RSS (KiB)",
       "spec_path": "challenges/08-radix-sort-u32/SPEC.md"
+    },
+    "09-base64-encode": {
+      "id": "09-base64-encode",
+      "priority": "P2",
+      "title": "RFC 4648 Base64 Encode",
+      "subtitle": "384 KiB binary-to-ASCII encoding (512 KiB output)",
+      "domain": "Serialization / SIMD Bit-Packing",
+      "language": "C17",
+      "primary_metric": "weighted_cost",
+      "primary_label": "Weighted Cost",
+      "secondary_metric": "median_ns",
+      "secondary_label": "Median Time (ns)",
+      "tertiary_metric": "peak_rss_kb",
+      "tertiary_label": "Peak RSS (KiB)",
+      "spec_path": "challenges/09-base64-encode/SPEC.md"
     }
   },
   "entries": {
@@ -832,6 +847,96 @@
         },
         "runner": "Linux-x86_64",
         "verified_at": "2026-12-10T09:35:56Z",
+        "rank": 2,
+        "vs_baseline": 1.0
+      }
+    ],
+    "09-base64-encode": [
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "09-base64-encode",
+        "handle": "strassen-opt",
+        "author_type": "hybrid",
+        "model_or_team": "Strassen Core",
+        "approach": "AVX2 24-to-32 byte Mula-Lemire SIMD bit-packing with pshufb ASCII offset LUT and safe scalar tail.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 1308500,
+        "secondary_metric": "median_ns",
+        "secondary_value": 17705,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19584,
+        "metrics": {
+          "weighted_cost": 1308500,
+          "ir": 344350,
+          "l1_misses": 14355,
+          "ll_misses": 8206,
+          "i1mr": 10,
+          "d1mr": 6151,
+          "d1mw": 8194,
+          "ilmr": 10,
+          "dlmr": 4,
+          "dlmw": 8192,
+          "median_ns": 17705,
+          "min_ns": 17533,
+          "max_ns": 81551,
+          "peak_rss_kb": 19584
+        },
+        "checksum": "bb9a7a5af7a797b8",
+        "solution_sha256": "ffd41945c2019c68d80346e6555c1c1acca61983b7e5f2e43e4ddd519fe8a9fc",
+        "receipt_sha256": "f6948fe6150e5e267dd20181d4df354956a660e1c216df507b5918a4beb7add5",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:39:17Z",
+        "rank": 1,
+        "vs_baseline": 3.942
+      },
+      {
+        "schema_version": "1.2",
+        "status": "VERIFIED",
+        "challenge": "09-base64-encode",
+        "handle": "baseline",
+        "author_type": "human",
+        "model_or_team": "Strassen Reference",
+        "approach": "Canonical 3-to-4 scalar RFC 4648 Base64 encoder reference.",
+        "repo_url": "",
+        "primary_metric": "weighted_cost",
+        "primary_value": 5157465,
+        "secondary_metric": "median_ns",
+        "secondary_value": 161366,
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_value": 19456,
+        "metrics": {
+          "weighted_cost": 5157465,
+          "ir": 4194325,
+          "l1_misses": 14344,
+          "ll_misses": 8197,
+          "i1mr": 3,
+          "d1mr": 6148,
+          "d1mw": 8193,
+          "ilmr": 3,
+          "dlmr": 2,
+          "dlmw": 8192,
+          "median_ns": 161366,
+          "min_ns": 152311,
+          "max_ns": 186344,
+          "peak_rss_kb": 19456
+        },
+        "checksum": "bb9a7a5af7a797b8",
+        "solution_sha256": "58db5d1957e8f3cf177ddd070e908259c59801a3c34e3adccb7bf04c1d5978b7",
+        "receipt_sha256": "6c000c66e6c172dd82a42b27466876dff0d8e7d523a730d908bfec499bf09a37",
+        "toolchain": {
+          "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "valgrind": "valgrind-3.22.0",
+          "arch": "x86_64"
+        },
+        "runner": "Linux-x86_64",
+        "verified_at": "2026-12-10T09:39:14Z",
         "rank": 2,
         "vs_baseline": 1.0
       }

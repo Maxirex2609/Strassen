@@ -131,6 +131,21 @@ CHALLENGE_META = {
         "tertiary_label": "Peak RSS (KiB)",
         "spec_path": "challenges/08-radix-sort-u32/SPEC.md",
     },
+    "09-base64-encode": {
+        "id": "09-base64-encode",
+        "priority": "P2",
+        "title": "RFC 4648 Base64 Encode",
+        "subtitle": "384 KiB binary-to-ASCII encoding (512 KiB output)",
+        "domain": "Serialization / SIMD Bit-Packing",
+        "language": "C17",
+        "primary_metric": "weighted_cost",
+        "primary_label": "Weighted Cost",
+        "secondary_metric": "median_ns",
+        "secondary_label": "Median Time (ns)",
+        "tertiary_metric": "peak_rss_kb",
+        "tertiary_label": "Peak RSS (KiB)",
+        "spec_path": "challenges/09-base64-encode/SPEC.md",
+    },
 }
 
 

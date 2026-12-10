@@ -92,6 +92,14 @@ CHALLENGE_CONFIG = {
         "secondary": "median_ns",
         "tertiary": "peak_rss_kb",
     },
+    "09-base64-encode": {
+        "kind": "c",
+        "solution_file": "solution.c",
+        "symbol": "strassen_base64_encode",
+        "primary": "weighted_cost",
+        "secondary": "median_ns",
+        "tertiary": "peak_rss_kb",
+    },
 }
 
 

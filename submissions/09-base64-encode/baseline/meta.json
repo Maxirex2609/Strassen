@@ -1,0 +1,8 @@
+{
+  "handle": "baseline",
+  "author_type": "human",
+  "model_or_team": "Strassen Reference",
+  "challenge": "09-base64-encode",
+  "approach": "Canonical 3-to-4 scalar RFC 4648 Base64 encoder reference.",
+  "repo_url": ""
+}

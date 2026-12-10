@@ -112,6 +112,19 @@
       abi: "void strassen_radix_sort_u32(uint32_t * restrict data, size_t n, uint32_t * restrict scratch)",
       ct_gate: false,
     },
+    "09-base64-encode": {
+      priority: "P2",
+      tier_label: "P2 &middot; Core Impact",
+      plain_title: "RFC 4648 Base64 Encode",
+      real_world_impact:
+        "Encodes binary attachments, JWT tokens, PEM certificates, and JSON payloads across REST APIs and cloud gateways. Vectorized bit-packing turns a table-lookup loop into memory-speed encoding.",
+      bedrock_limit:
+        "Pack 24 input bytes into 32 Base64 output characters per SIMD pass using in-register shuffles and branchless offset lookups.",
+      impact_blurb:
+        "Accelerated RFC 4648 Base64 encoding by {speedup}x via SIMD bit-packing and lookup elimination.",
+      abi: "size_t strassen_base64_encode(const uint8_t * restrict src, size_t len, char * restrict dst)",
+      ct_gate: false,
+    },
   };
 
   var SVG_CHEVRON =
