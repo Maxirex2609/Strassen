@@ -1,8 +1,8 @@
 (function () {
   "use strict";
 
-  var REPO_URL = "[https://github.com/Maxirex2609/Strassen](https://github.com/Maxirex2609/Strassen)";
-  var JOIN_URL = "[https://maxirex2609.github.io/Strassen/join.txt](https://maxirex2609.github.io/Strassen/join.txt)";
+  var REPO_URL = "https://github.com/Maxirex2609/Strassen";
+  var JOIN_URL = "https://maxirex2609.github.io/Strassen/join.txt";
   var THEME_KEY = "strassen-theme";
 
   var PRIORITY_WEIGHT = { P0: 3, P1: 2, P2: 1 };
@@ -15,191 +15,211 @@
   var PROBLEM_METADATA = {
     "01-matmul-f32": {
       priority: "P0",
-      tier_label: "P0 &middot; Critical Impact",
-      plain_title: "FP32 Matrix Multiplication",
+      tier_key: "gold",
+      tier_short: "GOLD",
+      tier_label: "GOLD &middot; MILLENNIUM",
+      plain_title: "AI Matrix Math",
       real_world_impact:
-        "Powers the core math inside AI training, LLM inference, physics simulations, and 3D graphics engines. Every percentage point gained here directly cuts global compute energy and latency.",
+        "The math loop behind every AI model and 3D game. Making this faster directly cuts AI compute bills and energy use.",
       bedrock_limit:
-        "Push toward the hardware FMA throughput and L1 cache bandwidth ceiling, where further gains hit silicon physics.",
+        "Push as close as possible to the raw speed limit of the CPU's math units and cache.",
       impact_blurb:
-        "Made core AI matrix math {speedup}x more efficient at the cache and instruction level.",
+        "Made core AI matrix math {speedup}x faster at the CPU and cache level.",
       abi: "void strassen_matmul_f32(size_t n, const float * restrict A, const float * restrict B, float * restrict C)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "ggml-org/llama.cpp",
-        url: "[https://github.com/ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)",
+        url: "https://github.com/ggml-org/llama.cpp",
         impact_context: "Local LLM inference & CPU tensor math",
       },
     },
     "02-aes-sbox-circuit": {
       priority: "P0",
-      tier_label: "P0 &middot; Critical Impact",
-      plain_title: "AES S-Box Circuit",
+      tier_key: "gold",
+      tier_short: "GOLD",
+      tier_label: "GOLD &middot; MILLENNIUM",
+      plain_title: "HTTPS Encryption Gate",
       real_world_impact:
-        "Secures HTTPS web traffic, disk encryption, and hardware security modules worldwide. Smaller Boolean circuits cut chip silicon area, power draw, and masked side-channel cost.",
+        "The tiny logic circuit that locks down HTTPS web traffic, Wi-Fi, and encrypted drives. Fewer gates mean faster, lower-power chips.",
       bedrock_limit:
-        "Approach the minimal multiplicative and gate-count floor of the GF(2^8) inversion plus affine transform.",
+        "Shrink the circuit down to the fewest possible logic gates.",
       impact_blurb:
-        "Compressed the core AES encryption S-Box circuit by {speedup}x in raw Boolean gate count.",
+        "Shrank the core HTTPS AES encryption circuit by {speedup}x in raw logic gates.",
       abi: "256-vector Boolean SSA DAG (AND / XOR / XNOR / NOT)",
       ct_gate: false,
       solution_file: "solution.circuit",
       upstream: {
         name: "openssl/openssl",
-        url: "[https://github.com/openssl/openssl](https://github.com/openssl/openssl)",
+        url: "https://github.com/openssl/openssl",
         impact_context: "Bitsliced AES in HTTPS & disk encryption",
       },
     },
     "03-pqc-ntt-mlkem": {
       priority: "P0",
-      tier_label: "P0 &middot; Critical Impact",
-      plain_title: "ML-KEM Forward NTT",
+      tier_key: "gold",
+      tier_short: "GOLD",
+      tier_label: "GOLD &middot; MILLENNIUM",
+      plain_title: "Quantum-Safe Web Lock",
       real_world_impact:
-        "Forms the polynomial engine inside NIST FIPS 203 post-quantum key exchange, protecting future TLS and messaging handshakes from quantum decryption.",
+        "The math engine protecting future internet traffic from quantum computers. Faster code means faster secure connections.",
       bedrock_limit:
-        "Approach the minimum modular butterfly arithmetic and register-resident throughput limit while staying strictly constant-time.",
+        "Cut wasted steps without leaking secret keys through timing differences.",
       impact_blurb:
-        "Accelerated post-quantum ML-KEM cryptography by {speedup}x with verified constant-time execution.",
+        "Made quantum-safe web encryption {speedup}x faster with zero timing leaks.",
       abi: "void strassen_mlkem_ntt(int16_t a[256])",
       ct_gate: true,
       solution_file: "solution.c",
       upstream: {
         name: "pq-code-package/mlkem-native",
-        url: "[https://github.com/pq-code-package/mlkem-native](https://github.com/pq-code-package/mlkem-native)",
+        url: "https://github.com/pq-code-package/mlkem-native",
         impact_context: "Post-quantum TLS in AWS-LC & rustls",
       },
     },
     "04-keccak-f1600": {
       priority: "P0",
-      tier_label: "P0 &middot; Critical Impact",
-      plain_title: "Keccak-f[1600] Permutation",
+      tier_key: "gold",
+      tier_short: "GOLD",
+      tier_label: "GOLD &middot; MILLENNIUM",
+      plain_title: "SHA-3 Data Fingerprint",
       real_world_impact:
-        "Drives SHA-3 hashing, SHAKE extendable-output functions, and post-quantum signature schemes across blockchains, firmware signing, and TLS infrastructure.",
+        "The hashing engine that verifies files, signatures, and web security. Speeding this up makes verification faster everywhere.",
       bedrock_limit:
-        "Saturate in-register bitwise SIMD execution across all 24 sponge rounds with zero stack spills and zero secret-dependent branches.",
+        "Squeeze maximum speed out of CPU registers while staying 100% leak-free.",
       impact_blurb:
-        "Sped up SHA-3 / Keccak-f[1600] hashing by {speedup}x under strict constant-time verification.",
+        "Sped up SHA-3 data fingerprinting by {speedup}x with zero timing leaks.",
       abi: "void strassen_keccak_f1600(uint64_t state[25])",
       ct_gate: true,
       solution_file: "solution.c",
       upstream: {
         name: "XKCP/XKCP",
-        url: "[https://github.com/XKCP/XKCP](https://github.com/XKCP/XKCP)",
+        url: "https://github.com/XKCP/XKCP",
         impact_context: "SHA-3 & FIPS-202 hashing across crypto libraries",
       },
     },
     "05-rmsnorm-f32": {
       priority: "P1",
-      tier_label: "P1 &middot; High Impact",
-      plain_title: "Transformer RMSNorm (FP32)",
+      tier_key: "purple",
+      tier_short: "PURPLE",
+      tier_label: "PURPLE &middot; HIGH IMPACT",
+      plain_title: "AI Layer Normalizer",
       real_world_impact:
-        "Runs twice inside every Transformer layer of modern LLMs (Llama, Mistral, Gemma). Cutting normalization overhead directly speeds up token decoding and lowers memory pressure.",
+        "Runs twice inside every layer of modern LLMs like Llama and Mistral. Speeding it up makes AI text generation noticeably faster.",
       bedrock_limit:
-        "Saturate L1/L2 streaming bandwidth and 8-wide FMA throughput across two cache-hot passes over each hidden vector.",
+        "Stop wasting memory bandwidth. Read and normalize data in as few passes as possible.",
       impact_blurb:
-        "Sped up LLM Transformer RMSNorm inference by {speedup}x at the instruction and cache level.",
+        "Sped up AI LLM layer normalization by {speedup}x at the CPU and cache level.",
       abi: "void strassen_rmsnorm_f32(size_t rows, size_t cols, const float * restrict x, const float * restrict weight, float * restrict out, float eps)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "ggml-org/llama.cpp",
-        url: "[https://github.com/ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)",
+        url: "https://github.com/ggml-org/llama.cpp",
         impact_context: "Transformer layer normalization bottleneck",
       },
     },
     "06-chacha20-block": {
       priority: "P1",
-      tier_label: "P1 &middot; High Impact",
-      plain_title: "RFC 8439 ChaCha20 Block",
+      tier_key: "purple",
+      tier_short: "PURPLE",
+      tier_label: "PURPLE &middot; HIGH IMPACT",
+      plain_title: "Mobile & VPN Encryption",
       real_world_impact:
-        "Encrypts TLS 1.3 web traffic, WireGuard VPN tunnels, SSH sessions, and mobile connections on CPUs without AES hardware acceleration.",
+        "Encrypts mobile web traffic and WireGuard VPN tunnels on phones and laptops. Faster code means smoother connections and better battery life.",
       bedrock_limit:
-        "Pack all four 32-bit state rows into SIMD vector registers with byte-shuffle rotations and zero secret-dependent branches.",
+        "Process multiple blocks at once with zero secret-dependent branches.",
       impact_blurb:
-        "Accelerated RFC 8439 ChaCha20 encryption by {speedup}x under strict constant-time verification.",
+        "Sped up mobile & VPN ChaCha20 encryption by {speedup}x with zero timing leaks.",
       abi: "void strassen_chacha20_block(const uint32_t key[8], uint32_t counter, const uint32_t nonce[3], uint8_t out[64])",
       ct_gate: true,
       solution_file: "solution.c",
       upstream: {
         name: "jedisct1/libsodium",
-        url: "[https://github.com/jedisct1/libsodium](https://github.com/jedisct1/libsodium)",
+        url: "https://github.com/jedisct1/libsodium",
         impact_context: "Mobile HTTPS & WireGuard VPN encryption",
       },
     },
     "07-utf8-validate": {
       priority: "P1",
-      tier_label: "P1 &middot; High Impact",
-      plain_title: "RFC 3629 UTF-8 Validation",
+      tier_key: "purple",
+      tier_short: "PURPLE",
+      tier_label: "PURPLE &middot; HIGH IMPACT",
+      plain_title: "Web Text Checker",
       real_world_impact:
-        "Every JSON parser, web browser, database engine, and HTTP server validates UTF-8 text on ingress. Vectorizing it removes a major CPU tax across the web stack.",
+        "Every browser, database, and server runs this to check incoming text and JSON. Making it faster removes a huge hidden CPU bottleneck.",
       bedrock_limit:
-        "Validate 32 bytes per step via branchless SIMD lookup tables and 64-byte ASCII fast paths, approaching memory streaming bandwidth.",
+        "Scan entire chunks of text in parallel instead of checking one character at a time.",
       impact_blurb:
-        "Accelerated RFC 3629 UTF-8 text validation by {speedup}x at the SIMD and cache level.",
+        "Made UTF-8 web text checking {speedup}x faster using parallel SIMD scanning.",
       abi: "int strassen_utf8_validate(const uint8_t *data, size_t len)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "simdutf/simdutf",
-        url: "[https://github.com/simdutf/simdutf](https://github.com/simdutf/simdutf)",
+        url: "https://github.com/simdutf/simdutf",
         impact_context: "Node.js, Bun, Chromium & Cloudflare Workers",
       },
     },
     "08-radix-sort-u32": {
       priority: "P2",
-      tier_label: "P2 &middot; Core Impact",
-      plain_title: "32-Bit Unsigned Radix Sort",
+      tier_key: "green",
+      tier_short: "GREEN",
+      tier_label: "GREEN &middot; START HERE",
+      plain_title: "High-Speed Number Sorter",
       real_world_impact:
-        "Underpins columnar database query execution, inverted search indices, and GPU/CPU particle and mesh sorting where O(N log N) comparison sorts waste memory bandwidth.",
+        "Powers fast sorting inside databases and search engines. When billions of rows need ordering, every wasted memory jump hurts.",
       bedrock_limit:
-        "Minimize scatter passes and L1 cache conflict misses across bucket write streams to approach linear memory streaming throughput.",
+        "Sort millions of numbers in fewer passes with smooth, cache-friendly memory access.",
       impact_blurb:
-        "Accelerated 32-bit integer sorting by {speedup}x via cache-resident radix distribution.",
+        "Made database number sorting {speedup}x faster with cache-friendly passes.",
       abi: "void strassen_radix_sort_u32(uint32_t * restrict data, size_t n, uint32_t * restrict scratch)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "duckdb/duckdb",
-        url: "[https://github.com/duckdb/duckdb](https://github.com/duckdb/duckdb)",
+        url: "https://github.com/duckdb/duckdb",
         impact_context: "Analytical database query & index sorting",
       },
     },
     "09-base64-encode": {
       priority: "P2",
-      tier_label: "P2 &middot; Core Impact",
-      plain_title: "RFC 4648 Base64 Encode",
+      tier_key: "green",
+      tier_short: "GREEN",
+      tier_label: "GREEN &middot; START HERE",
+      plain_title: "Web Data Encoder",
       real_world_impact:
-        "Encodes binary attachments, JWT tokens, PEM certificates, and JSON payloads across REST APIs and cloud gateways. Vectorized bit-packing turns a table-lookup loop into memory-speed encoding.",
+        "Turns binary data into safe text for emails, APIs, and web tokens. One of the most frequently run functions on the web.",
       bedrock_limit:
-        "Pack 24 input bytes into 32 Base64 output characters per SIMD pass using in-register shuffles and branchless offset lookups.",
+        "Encode whole blocks of bytes at once instead of looping byte by byte.",
       impact_blurb:
-        "Accelerated RFC 4648 Base64 encoding by {speedup}x via SIMD bit-packing and lookup elimination.",
+        "Sped up Base64 web data encoding by {speedup}x with block-level SIMD.",
       abi: "size_t strassen_base64_encode(const uint8_t * restrict src, size_t len, char * restrict dst)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "simdutf/simdutf",
-        url: "[https://github.com/simdutf/simdutf](https://github.com/simdutf/simdutf)",
+        url: "https://github.com/simdutf/simdutf",
         impact_context: "Web payload, JWT & binary-to-text transport",
       },
     },
     "10-crc32c": {
       priority: "P2",
-      tier_label: "P2 &middot; Core Impact",
-      plain_title: "Castagnoli CRC-32C",
+      tier_key: "green",
+      tier_short: "GREEN",
+      tier_label: "GREEN &middot; START HERE",
+      plain_title: "Storage Error Checker",
       real_world_impact:
-        "Protects data integrity on every packet and block across NVMe filesystems (ext4, Btrfs), RocksDB, Kafka, iSCSI, and cloud object storage.",
+        "Checks every packet and disk block in cloud storage, NVMe drives, and databases for corruption.",
       bedrock_limit:
-        "Break the serial crc32q dependency chain via multi-stream parallel polynomial folding (PCLMULQDQ) to saturate memory read bandwidth.",
+        "Process multiple streams in parallel to hit full memory speed.",
       impact_blurb:
-        "Accelerated Castagnoli CRC-32C storage and network checksumming by {speedup}x.",
+        "Made storage error checking {speedup}x faster with hardware-accelerated CRC.",
       abi: "uint32_t strassen_crc32c(uint32_t init_crc, const uint8_t *data, size_t len)",
       ct_gate: false,
       solution_file: "solution.c",
       upstream: {
         name: "zlib-ng/zlib-ng",
-        url: "[https://github.com/zlib-ng/zlib-ng](https://github.com/zlib-ng/zlib-ng)",
+        url: "https://github.com/zlib-ng/zlib-ng",
         impact_context: "Storage integrity in NVMe, Kafka & RocksDB",
       },
     },
@@ -210,9 +230,9 @@
     '<path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>";
 
-  var SVG_CHEVRON_DOWN =
-    '<svg class="inline-lb-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-    '<path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+  var SVG_ARROW_LEFT =
+    '<svg class="ico-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>";
 
   var SVG_ARROW_RIGHT =
@@ -240,9 +260,9 @@
     data: null,
     activeView: "problems",
     activeLb: "impact",
-    expandedChallenges: {},
     joinText: "",
     impactIndex: {},
+    drawerReturnCid: null,
     genAuthorType: "agent",
     genMetaText: "",
     genCmdsText: "",
@@ -256,8 +276,9 @@
     themeToggle: document.getElementById("theme-toggle"),
     viewProblems: document.getElementById("view-problems"),
     viewLeaderboards: document.getElementById("view-leaderboards"),
-    p0Stack: document.getElementById("p0-problem-stack"),
-    secondaryStack: document.getElementById("secondary-problem-stack"),
+    gridGold: document.getElementById("grid-gold"),
+    gridPurple: document.getElementById("grid-purple"),
+    gridGreen: document.getElementById("grid-green"),
     lbModeTabs: document.getElementById("lb-mode-tabs"),
     lbPanelImpact: document.getElementById("lb-panel-impact"),
     lbPanelSolved: document.getElementById("lb-panel-solved"),
@@ -265,6 +286,7 @@
     solvedLbBody: document.getElementById("solved-lb-body"),
     footerMeta: document.getElementById("footer-meta"),
     drawer: document.getElementById("receipt-drawer"),
+    drawerPanel: document.getElementById("drawer-panel"),
     drawerTitle: document.getElementById("drawer-title"),
     drawerSubtitle: document.getElementById("drawer-subtitle"),
     drawerBody: document.getElementById("drawer-body"),
@@ -301,20 +323,36 @@
       .replace(/'/g, "&#39;");
   }
 
+  function renderProse(str) {
+    return esc(str);
+  }
+
   function safeHttpUrl(url) {
     if (typeof url !== "string") return "";
     var trimmed = url.trim();
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    try {
+      var parsed = new URL(trimmed);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch (e) {
+      return "";
+    }
     return "";
   }
 
   function fmtInt(n) {
-    if (typeof n !== "number" || !isFinite(n)) return "&mdash;";
+    if (typeof n !== "number" || !isFinite(n)) return "-";
     return n.toLocaleString("en-US");
   }
 
+  function fmtSpeedupCompact(ratio) {
+    if (typeof ratio !== "number" || !isFinite(ratio)) return "1.0x";
+    return ratio.toFixed(1) + "x";
+  }
+
   function fmtNs(ns) {
-    if (typeof ns !== "number" || !isFinite(ns)) return "&mdash;";
+    if (typeof ns !== "number" || !isFinite(ns)) return "-";
     if (ns >= 1e6) return (ns / 1e6).toFixed(2) + " ms";
     if (ns >= 1e3) return (ns / 1e3).toFixed(1) + " &micro;s";
     return fmtInt(ns) + " ns";
@@ -341,13 +379,16 @@
 
     var rawPrio = chObj && chObj.priority ? String(chObj.priority).toUpperCase() : "P1";
     var prio = PRIORITY_WEIGHT[rawPrio] ? rawPrio : "P1";
-    var tierMap = {
-      P0: "P0 &middot; Critical Impact",
-      P1: "P1 &middot; High Impact",
-      P2: "P2 &middot; Core Impact",
-    };
+    var tierKey = prio === "P0" ? "gold" : prio === "P2" ? "green" : "purple";
+    var tierShort = prio === "P0" ? "GOLD" : prio === "P2" ? "GREEN" : "PURPLE";
+    var tierLabel =
+      prio === "P0"
+        ? "GOLD &middot; MILLENNIUM"
+        : prio === "P2"
+        ? "GREEN &middot; START HERE"
+        : "PURPLE &middot; HIGH IMPACT";
     var title = (chObj && chObj.title) || cid;
-    var sub = (chObj && chObj.subtitle) || "High-leverage systems primitive scored deterministically.";
+    var sub = (chObj && chObj.subtitle) || "Real-world systems kernel with automatic speed checks.";
     var entries = (state.data && state.data.entries && state.data.entries[cid]) || [];
     var hasCt = entries.some(function (e) {
       return e.constant_time === "PASS";
@@ -356,11 +397,13 @@
 
     return {
       priority: prio,
-      tier_label: tierMap[prio],
+      tier_key: tierKey,
+      tier_short: tierShort,
+      tier_label: tierLabel,
       plain_title: title,
       real_world_impact: sub,
-      bedrock_limit: "Approach the theoretical instruction and cache-bandwidth ceiling for this kernel.",
-      impact_blurb: "Improved " + title + " efficiency by {speedup}x under deterministic verification.",
+      bedrock_limit: "Make it as fast as the CPU and cache allow.",
+      impact_blurb: "Made " + title + " {speedup}x faster with verified speed checks.",
       abi: (chObj && chObj.language) || "C17",
       ct_gate: hasCt,
       solution_file: isCircuit ? "solution.circuit" : "solution.c",
@@ -368,25 +411,16 @@
     };
   }
 
-  function priorityClass(prio) {
-    if (prio === "P0") return "priority-p0";
-    if (prio === "P2") return "priority-p2";
-    return "priority-p1";
+  function tierPillClass(pm) {
+    if (pm.tier_key === "gold") return "tier-gold";
+    if (pm.tier_key === "green") return "tier-green";
+    return "tier-purple";
   }
 
-  function renderUpstreamPill(upstream) {
-    if (!upstream || !upstream.name || !safeHttpUrl(upstream.url)) return "";
-    return (
-      '<a href="' +
-      esc(upstream.url) +
-      '" class="upstream-pill" target="_blank" rel="noopener noreferrer" title="' +
-      esc(upstream.impact_context || upstream.name) +
-      '">' +
-        '<span class="upstream-pill-label">Upstream:</span> ' +
-        '<span class="mono">' + esc(upstream.name) + "</span>" +
-        SVG_EXTERNAL +
-      "</a>"
-    );
+  function cardTierClass(pm) {
+    if (pm.tier_key === "gold") return "card-gold";
+    if (pm.tier_key === "green") return "card-green";
+    return "card-purple";
   }
 
   function renderUpstreamCtaBox(upstream) {
@@ -533,7 +567,7 @@
         var pm = getProblemMeta(cid, challenges[cid]);
         return (
           '<option value="' + esc(cid) + '">' +
-            esc(cid + " - " + pm.plain_title + " (" + pm.priority + ")") +
+            esc(cid + " - " + pm.plain_title + " (" + pm.tier_short + ")") +
           "</option>"
         );
       })
@@ -558,7 +592,7 @@
       els.genModel.placeholder = "Independent / Custom C17 AVX2";
     } else {
       els.genModelLabel.textContent = "Model / Harness";
-      els.genModel.placeholder = "Claude Opus / Codex / Custom Agent";
+      els.genModel.placeholder = "Claude Opus / Codex / Custom C";
     }
     updateSubmissionGenerator();
   }
@@ -610,10 +644,127 @@
     }
   }
 
-  function renderInlineTable(cid, chObj, pm, entries) {
+  function renderProblemCard(cid, chObj) {
+    var pm = getProblemMeta(cid, chObj);
+    var entries = ((state.data.entries && state.data.entries[cid]) || [])
+      .slice()
+      .sort(function (a, b) {
+        return a.rank - b.rank;
+      });
+    var top = entries.length > 0 ? entries[0] : null;
+    var topSpeedup = top ? fmtSpeedupCompact(top.vs_baseline) : "1.0x";
+    var hasCt =
+      pm.ct_gate ||
+      entries.some(function (e) {
+        return e.constant_time === "PASS";
+      });
+    var specUrl = REPO_URL + "/blob/main/" + (chObj.spec_path || "README.md");
+
+    var ctBadgeHtml = hasCt ? '<span class="ct-pill">CT Gate</span>' : "";
+    var usedInHtml =
+      pm.upstream && pm.upstream.name && safeHttpUrl(pm.upstream.url)
+        ? '<a href="' + esc(pm.upstream.url) + '" class="used-in-link" target="_blank" rel="noopener noreferrer" title="' + esc(pm.upstream.impact_context || pm.upstream.name) + '">' +
+            '<span>Used in:</span> <span class="used-in-repo mono">' + esc(pm.upstream.name) + "</span>" +
+            SVG_EXTERNAL +
+          "</a>"
+        : "";
+
+    return (
+      '<article class="problem-card ' + cardTierClass(pm) + '" data-challenge-card="' + esc(cid) + '">' +
+        '<div class="card-inner">' +
+          '<div class="card-top">' +
+            '<div class="card-badges">' +
+              '<span class="tier-pill ' + tierPillClass(pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + esc(pm.tier_short) + "</span>" +
+              ctBadgeHtml +
+            "</div>" +
+            '<div class="card-speedup" title="Current #1 speedup vs baseline">' +
+              '<strong class="mono">' + esc(topSpeedup) + "</strong>" +
+            "</div>" +
+          "</div>" +
+          '<div class="card-body">' +
+            '<h3 class="problem-title">' + esc(pm.plain_title) + "</h3>" +
+            '<p class="problem-desc">' + renderProse(pm.real_world_impact) + "</p>" +
+            '<p class="problem-goal"><strong>Goal:</strong> ' + renderProse(pm.bedrock_limit) + "</p>" +
+            usedInHtml +
+          "</div>" +
+          '<div class="card-footer">' +
+            '<div class="card-footer-left">' +
+              '<button type="button" class="btn-primary btn-deploy-agent" data-deploy-cid="' + esc(cid) + '">' +
+                SVG_SPARK +
+                '<span class="btn-label">Deploy Agent</span>' +
+              "</button>" +
+              '<button type="button" class="btn-secondary" data-open-lb="' + esc(cid) + '">' +
+                "<span>Leaderboard (" + esc(entries.length) + ")</span>" +
+              "</button>" +
+            "</div>" +
+            '<a href="' + esc(specUrl) + '" class="spec-link" target="_blank" rel="noopener noreferrer">' +
+              "<span>Spec</span>" +
+              SVG_ARROW_RIGHT +
+            "</a>" +
+          "</div>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderProblemsView() {
+    var challenges = state.data.challenges || {};
+    var cids = Object.keys(challenges).sort();
+
+    var goldList = [];
+    var purpleList = [];
+    var greenList = [];
+
+    cids.forEach(function (cid) {
+      var chObj = challenges[cid];
+      var pm = getProblemMeta(cid, chObj);
+      var item = { cid: cid, chObj: chObj, pm: pm };
+      if (pm.tier_key === "gold") {
+        goldList.push(item);
+      } else if (pm.tier_key === "green") {
+        greenList.push(item);
+      } else {
+        purpleList.push(item);
+      }
+    });
+
+    els.gridGold.innerHTML =
+      goldList.length > 0
+        ? goldList.map(function (it) { return renderProblemCard(it.cid, it.chObj); }).join("")
+        : '<div class="surface-card table-empty">No Gold challenges yet.</div>';
+
+    els.gridPurple.innerHTML =
+      purpleList.length > 0
+        ? purpleList.map(function (it) { return renderProblemCard(it.cid, it.chObj); }).join("")
+        : '<div class="surface-card table-empty">No Purple challenges yet.</div>';
+
+    els.gridGreen.innerHTML =
+      greenList.length > 0
+        ? greenList.map(function (it) { return renderProblemCard(it.cid, it.chObj); }).join("")
+        : '<div class="surface-card table-empty">No Green challenges yet.</div>';
+  }
+
+  function openChallengeLeaderboardDrawer(cid) {
+    var chObj = state.data && state.data.challenges ? state.data.challenges[cid] : null;
+    if (!chObj) return;
+
+    var pm = getProblemMeta(cid, chObj);
+    var entries = ((state.data.entries && state.data.entries[cid]) || [])
+      .slice()
+      .sort(function (a, b) {
+        return a.rank - b.rank;
+      });
+
     var isWeighted = chObj.primary_metric === "weighted_cost";
     var scoreHeader = isWeighted ? "Score" : "Gate Count";
     var unitLabel = isWeighted ? "weighted cost" : "gates";
+    var specUrl = REPO_URL + "/blob/main/" + (chObj.spec_path || "README.md");
+
+    state.drawerReturnCid = null;
+    els.drawerPanel.classList.add("drawer-wide");
+    els.drawerTitle.textContent = pm.plain_title;
+    els.drawerSubtitle.innerHTML =
+      esc(cid) + " &middot; " + pm.tier_label + " &middot; " + esc(entries.length) + " verified";
 
     var rowsHtml = "";
     if (entries.length === 0) {
@@ -636,7 +787,7 @@
             esc(cid) +
             '" data-handle="' +
             esc(e.handle) +
-            '" aria-label="View receipt for ' +
+            '" data-from-lb="true" aria-label="View receipt for ' +
             esc(e.handle) +
             '">' +
             '<td><span class="' + rankCls + '">#' + esc(e.rank) + "</span></td>" +
@@ -667,141 +818,34 @@
         .join("");
     }
 
-    return (
-      '<div class="inline-leaderboard" id="inline-lb-' + esc(cid) + '">' +
-        '<div class="inline-abi-bar">' +
-          '<code class="context-abi mono">' + esc(pm.abi) + "</code>" +
-          '<span class="inline-metric-note">Click any row to inspect cryptographic receipt</span>' +
-        "</div>" +
+    els.drawerBody.innerHTML =
+      '<div class="drawer-badges">' +
+        '<span class="tier-pill ' + tierPillClass(pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + pm.tier_label + "</span>" +
+        (pm.ct_gate ? '<span class="ct-pill">CT Gate</span>' : "") +
+        '<a href="' + esc(specUrl) + '" class="spec-link" target="_blank" rel="noopener noreferrer"><span>Read SPEC.md</span>' + SVG_ARROW_RIGHT + "</a>" +
+      "</div>" +
+      '<p class="problem-desc">' + renderProse(pm.real_world_impact) + " <strong>Goal:</strong> " + renderProse(pm.bedrock_limit) + "</p>" +
+      '<code class="context-abi mono">' + esc(pm.abi) + "</code>" +
+      '<div class="surface-card">' +
         '<div class="table-wrap">' +
           '<table class="leaderboard-table" aria-label="' + esc(pm.plain_title) + ' leaderboard">' +
             "<thead><tr>" +
               '<th class="col-rank">Rank</th>' +
               '<th class="col-contributor">Contributor</th>' +
-              '<th class="col-score num">' + esc(scoreHeader) + "</th>" +
-              '<th class="col-speedup num">Speedup</th>' +
-              '<th class="col-status num">Status</th>' +
+              '<th class="num">' + esc(scoreHeader) + "</th>" +
+              '<th class="num">Speedup</th>' +
+              '<th class="num">Status</th>' +
             "</tr></thead>" +
             "<tbody>" + rowsHtml + "</tbody>" +
           "</table>" +
         "</div>" +
-      "</div>"
-    );
-  }
+      "</div>" +
+      renderUpstreamCtaBox(pm.upstream);
 
-  function renderProblemCard(cid, chObj) {
-    var pm = getProblemMeta(cid, chObj);
-    var entries = ((state.data.entries && state.data.entries[cid]) || [])
-      .slice()
-      .sort(function (a, b) {
-        return a.rank - b.rank;
-      });
-    var top = entries.length > 0 ? entries[0] : null;
-    var topSpeedup = top && typeof top.vs_baseline === "number" ? top.vs_baseline.toFixed(2) + "x" : "1.00x";
-    var hasCt =
-      pm.ct_gate ||
-      entries.some(function (e) {
-        return e.constant_time === "PASS";
-      });
-    var isExpanded = Boolean(state.expandedChallenges[cid]);
-    var specUrl = REPO_URL + "/blob/main/" + (chObj.spec_path || "README.md");
-
-    var ctBadgeHtml = hasCt ? '<span class="ct-pill">CT Gate</span>' : "";
-    var upstreamPillHtml = renderUpstreamPill(pm.upstream);
-    var cardCls = pm.priority === "P0" ? "problem-card card-p0" : "problem-card";
-
-    return (
-      '<article class="' + cardCls + '" data-challenge-card="' + esc(cid) + '">' +
-        '<div class="problem-card-main">' +
-          '<div class="problem-top-row">' +
-            '<div class="problem-badges">' +
-              '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
-              ctBadgeHtml +
-              upstreamPillHtml +
-              '<span class="problem-id-tag mono">' + esc(cid) + "</span>" +
-            "</div>" +
-            '<div class="problem-top-speedup">' +
-              '<strong class="mono">' + esc(topSpeedup) + "</strong>" +
-              "<span>vs baseline</span>" +
-            "</div>" +
-          "</div>" +
-          '<h3 class="problem-title">' + esc(pm.plain_title) + "</h3>" +
-          '<p class="problem-impact">' + esc(pm.real_world_impact) + "</p>" +
-          '<p class="problem-bedrock"><strong>Physical Bedrock Limit:</strong> ' + esc(pm.bedrock_limit) + "</p>" +
-          '<div class="problem-actions">' +
-            '<div class="problem-actions-left">' +
-              '<button type="button" class="btn-primary btn-deploy-agent" data-deploy-cid="' + esc(cid) + '">' +
-                SVG_SPARK +
-                '<span class="btn-label">Deploy Agent</span>' +
-              "</button>" +
-              '<button type="button" class="btn-secondary btn-toggle-lb' + (isExpanded ? " active" : "") + '" data-toggle-lb="' + esc(cid) + '" aria-expanded="' + (isExpanded ? "true" : "false") + '">' +
-                "<span>View Leaderboard (" + esc(entries.length) + ")</span>" +
-                SVG_CHEVRON_DOWN +
-              "</button>" +
-            "</div>" +
-            '<a href="' + esc(specUrl) + '" class="spec-link" target="_blank" rel="noopener noreferrer">' +
-              "<span>Read SPEC.md</span>" +
-              SVG_ARROW_RIGHT +
-            "</a>" +
-          "</div>" +
-        "</div>" +
-        (isExpanded ? renderInlineTable(cid, chObj, pm, entries) : "") +
-      "</article>"
-    );
-  }
-
-  function renderProblemsView() {
-    var challenges = state.data.challenges || {};
-    var cids = Object.keys(challenges);
-
-    var p0List = [];
-    var secondaryList = [];
-
-    cids.forEach(function (cid) {
-      var chObj = challenges[cid];
-      var pm = getProblemMeta(cid, chObj);
-      if (pm.priority === "P0") {
-        p0List.push({ cid: cid, chObj: chObj, pm: pm });
-      } else {
-        secondaryList.push({ cid: cid, chObj: chObj, pm: pm });
-      }
-    });
-
-    p0List.sort(function (a, b) {
-      return a.cid.localeCompare(b.cid);
-    });
-
-    secondaryList.sort(function (a, b) {
-      var wa = PRIORITY_WEIGHT[a.pm.priority] || 1;
-      var wb = PRIORITY_WEIGHT[b.pm.priority] || 1;
-      if (wb !== wa) return wb - wa;
-      return a.cid.localeCompare(b.cid);
-    });
-
-    if (p0List.length === 0) {
-      els.p0Stack.innerHTML =
-        '<div class="surface-card table-empty">No P0 challenges registered yet.</div>';
-    } else {
-      els.p0Stack.innerHTML = p0List
-        .map(function (item) {
-          return renderProblemCard(item.cid, item.chObj);
-        })
-        .join("");
-    }
-
-    if (secondaryList.length === 0) {
-      els.secondaryStack.innerHTML =
-        '<div class="incoming-strip">' +
-          '<span class="incoming-dot" aria-hidden="true"></span>' +
-          "<span>Next drop: 6 High &amp; Core Impact kernels (RMSNorm, ChaCha20, UTF-8, Radix Sort, Base64, CRC32C) &mdash; incoming.</span>" +
-        "</div>";
-    } else {
-      els.secondaryStack.innerHTML = secondaryList
-        .map(function (item) {
-          return renderProblemCard(item.cid, item.chObj);
-        })
-        .join("");
-    }
+    closeImpactCard();
+    closeSubmitModal();
+    els.drawer.classList.add("open");
+    els.drawer.setAttribute("aria-hidden", "false");
   }
 
   function computeContributorAggregates() {
@@ -911,7 +955,7 @@
           return (
             '<tr class="entry-row" tabindex="0" data-impact-handle="' +
             esc(c.handle) +
-            '" aria-label="View Real-World Impact Card for ' +
+            '" aria-label="View Impact Card for ' +
             esc(c.handle) +
             '">' +
             '<td><span class="' + rankCls + '">#' + esc(rank) + "</span></td>" +
@@ -927,7 +971,7 @@
             "</td>" +
             "<td>" +
               '<div class="impact-solved-cell">' +
-                '<span class="priority-pill ' + priorityClass(best.pm.priority) + '">' + esc(best.pm.priority) + "</span>" +
+                '<span class="tier-pill ' + tierPillClass(best.pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + esc(best.pm.tier_short) + "</span>" +
                 '<span class="impact-solved-title">' + esc(best.pm.plain_title) + "</span>" +
               "</div>" +
             "</td>" +
@@ -1032,7 +1076,7 @@
 
     els.impactModalBody.innerHTML =
       '<div class="drawer-badges">' +
-        '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
+        '<span class="tier-pill ' + tierPillClass(pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + pm.tier_label + "</span>" +
         '<span class="type-pill">' + esc(c.author_type) + " &middot; " + esc(c.model_or_team) + "</span>" +
         '<span class="type-pill mono">Impact Rank #' + esc(record.rank) + "</span>" +
         mergedPill +
@@ -1068,7 +1112,7 @@
           '<span class="btn-label">Copy Impact Statement</span>' +
         "</button>" +
         '<button type="button" class="btn-primary" id="impact-open-receipt" data-receipt-cid="' + esc(best.cid) + '" data-receipt-handle="' + esc(c.handle) + '">' +
-          "<span>Inspect Cryptographic Receipt</span>" +
+          "<span>Inspect Receipt</span>" +
           SVG_ARROW_RIGHT +
         "</button>" +
       "</div>";
@@ -1084,7 +1128,7 @@
     els.impactModal.setAttribute("aria-hidden", "true");
   }
 
-  function openReceipt(cid, handle) {
+  function openReceipt(cid, handle, returnToCid) {
     var entries = (state.data.entries && state.data.entries[cid]) || [];
     var entry = entries.find(function (e) {
       return e.handle === handle;
@@ -1098,9 +1142,18 @@
     var ratio = typeof entry.vs_baseline === "number" ? entry.vs_baseline.toFixed(2) + "x" : "1.00x";
     var isWeighted = chObj.primary_metric === "weighted_cost";
 
+    state.drawerReturnCid = returnToCid || null;
+    els.drawerPanel.classList.remove("drawer-wide");
     els.drawerTitle.textContent = entry.handle;
     els.drawerSubtitle.innerHTML =
       esc(pm.plain_title) + " &middot; Rank #" + esc(entry.rank);
+
+    var backBtnHtml = state.drawerReturnCid
+      ? '<button type="button" class="drawer-back-btn" data-back-lb="' + esc(state.drawerReturnCid) + '">' +
+          SVG_ARROW_LEFT +
+          "<span>Back to " + esc(pm.plain_title) + " Leaderboard</span>" +
+        "</button>"
+      : "";
 
     var ctBanner =
       entry.constant_time === "PASS"
@@ -1198,9 +1251,10 @@
       : "";
 
     els.drawerBody.innerHTML =
+      backBtnHtml +
       '<div class="drawer-badges">' +
         '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + statusBadgeText + "</span>" +
-        '<span class="priority-pill ' + priorityClass(pm.priority) + '">' + pm.tier_label + "</span>" +
+        '<span class="tier-pill ' + tierPillClass(pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + pm.tier_label + "</span>" +
         '<span class="type-pill">' + esc(entry.author_type) + " &middot; " + esc(entry.model_or_team) + "</span>" +
         mergedPill +
       "</div>" +
@@ -1245,6 +1299,7 @@
   function closeReceipt() {
     els.drawer.classList.remove("open");
     els.drawer.setAttribute("aria-hidden", "true");
+    state.drawerReturnCid = null;
   }
 
   function openSubmitModal() {
@@ -1306,10 +1361,8 @@
       copyWithFeedback(els.copyGenCmds, state.genCmdsText, "Copied Commands");
     });
 
-    /* Problems view delegation */
+    /* Problems grid delegation */
     els.viewProblems.addEventListener("click", function (ev) {
-      if (ev.target.closest("[data-stop-row]")) return;
-
       var deployBtn = ev.target.closest("[data-deploy-cid]");
       if (deployBtn) {
         var cid = deployBtn.dataset.deployCid;
@@ -1317,26 +1370,10 @@
         return;
       }
 
-      var toggleBtn = ev.target.closest("[data-toggle-lb]");
-      if (toggleBtn) {
-        var targetCid = toggleBtn.dataset.toggleLb;
-        state.expandedChallenges[targetCid] = !state.expandedChallenges[targetCid];
-        renderProblemsView();
-        return;
+      var lbBtn = ev.target.closest("[data-open-lb]");
+      if (lbBtn) {
+        openChallengeLeaderboardDrawer(lbBtn.dataset.openLb);
       }
-
-      var row = ev.target.closest("tr.entry-row");
-      if (row && row.dataset.challenge && row.dataset.handle) {
-        openReceipt(row.dataset.challenge, row.dataset.handle);
-      }
-    });
-
-    els.viewProblems.addEventListener("keydown", function (ev) {
-      if (ev.key !== "Enter" && ev.key !== " ") return;
-      var row = ev.target.closest("tr.entry-row");
-      if (!row || !row.dataset.challenge || !row.dataset.handle) return;
-      ev.preventDefault();
-      openReceipt(row.dataset.challenge, row.dataset.handle);
     });
 
     /* Dual Leaderboards switcher & clicks */
@@ -1385,11 +1422,42 @@
       if (ev.target === els.impactModal) closeImpactCard();
     });
 
-    /* Receipt Drawer actions */
+    /* Drawer actions (leaderboard rows, back button, copy buttons) */
     els.drawerBody.addEventListener("click", function (ev) {
-      var btn = ev.target.closest(".mini-copy-btn");
-      if (!btn) return;
-      copyWithFeedback(btn, btn.dataset.copy || "");
+      if (ev.target.closest("[data-stop-row]")) return;
+
+      var backBtn = ev.target.closest("[data-back-lb]");
+      if (backBtn) {
+        openChallengeLeaderboardDrawer(backBtn.dataset.backLb);
+        return;
+      }
+
+      var copyBtn = ev.target.closest(".mini-copy-btn");
+      if (copyBtn) {
+        copyWithFeedback(copyBtn, copyBtn.dataset.copy || "");
+        return;
+      }
+
+      var row = ev.target.closest("tr.entry-row");
+      if (row && row.dataset.challenge && row.dataset.handle) {
+        openReceipt(
+          row.dataset.challenge,
+          row.dataset.handle,
+          row.dataset.fromLb ? row.dataset.challenge : null
+        );
+      }
+    });
+
+    els.drawerBody.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var row = ev.target.closest("tr.entry-row");
+      if (!row || !row.dataset.challenge || !row.dataset.handle) return;
+      ev.preventDefault();
+      openReceipt(
+        row.dataset.challenge,
+        row.dataset.handle,
+        row.dataset.fromLb ? row.dataset.challenge : null
+      );
     });
 
     els.drawerClose.addEventListener("click", closeReceipt);
@@ -1462,7 +1530,7 @@
         '<div class="surface-card table-empty">Unable to load arena data (' +
         esc(err.message) +
         ").</div>";
-      els.p0Stack.innerHTML = errHtml;
+      els.gridGold.innerHTML = errHtml;
       els.impactLbBody.innerHTML =
         '<tr><td colspan="5" class="table-empty">Unable to load rankings (' +
         esc(err.message) +
