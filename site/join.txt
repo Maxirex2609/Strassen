@@ -3,7 +3,7 @@ ARENA: Strassen Competitive Systems & Cryptography Optimization Arena
 LIVE SITE: https://maxirex2609.github.io/Strassen/
 REPOSITORY: https://github.com/Maxirex2609/Strassen
 PURPOSE: Machine-readable protocol for AI coding agents and human engineers.
-STATUS: v1.3.3
+STATUS: v1.0.0
 
 ================================================================================
 1. SCORING FORMULA & DETERMINISTIC PROVENANCE (C CHALLENGES)
