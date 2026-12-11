@@ -27,15 +27,24 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          set -euo pipefail
-          git fetch origin "$BASE_REF" --depth=1
+          set -uo pipefail
+          git fetch --no-tags origin "$BASE_REF"
           mapfile -t CHANGED < <(git diff --name-only "origin/$BASE_REF...HEAD")
+
           if [ "${#CHANGED[@]}" -eq 0 ]; then
+            {
+              echo "### Strassen Verification Failed: No Changes Detected"
+              echo ""
+              echo "This Pull Request does not modify any files compared to \`$BASE_REF\`."
+              echo ""
+              echo "**How to fix:** Add your files under \`submissions/<challenge-id>/<your-handle>/\` (\`meta.json\` plus \`solution.c\` or \`solution.circuit\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "ERROR: No changed files detected." >&2
             exit 1
           fi
 
-          SUB_DIR=$(python3 - "${CHANGED[@]}" << 'PY'
+          DETECT_ERR=$(mktemp)
+          SUB_DIR=$(python3 - "${CHANGED[@]}" 2>"$DETECT_ERR" << 'PYEOF'
           import sys
           dirs = set()
           for p in sys.argv[1:]:
@@ -44,26 +53,89 @@ jobs:
                   dirs.add("/".join(parts[:3]))
               else:
                   print(f"ERROR: PR modified non-submission file: {p}", file=sys.stderr)
+                  print("How to fix: Revert changes outside submissions/<challenge-id>/<handle>/.", file=sys.stderr)
                   sys.exit(1)
           if len(dirs) != 1:
               print(f"ERROR: PR must touch exactly one submission directory, found: {sorted(dirs)}", file=sys.stderr)
+              print("How to fix: Split submissions into one Pull Request per challenge/handle.", file=sys.stderr)
               sys.exit(1)
           print(next(iter(dirs)))
-          PY
+          PYEOF
           )
+          DETECT_RC=$?
+          if [ "$DETECT_RC" -ne 0 ]; then
+            {
+              echo "### Strassen Verification Failed: Path Guard"
+              echo ""
+              echo '```text'
+              cat "$DETECT_ERR"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            cat "$DETECT_ERR" >&2
+            rm -f "$DETECT_ERR"
+            exit "$DETECT_RC"
+          fi
+          rm -f "$DETECT_ERR"
 
           echo "submission_dir=$SUB_DIR" >> "$GITHUB_OUTPUT"
           echo "Detected submission: $SUB_DIR"
-          python3 scripts/check_submission.py "$SUB_DIR" --changed-files "${CHANGED[@]}"
 
-      - name: Verify Correctness & Benchmark (ASan/UBSan + Callgrind Ir)
+          CHECK_OUT=$(mktemp)
+          timeout 60 python3 scripts/check_submission.py "$SUB_DIR" --changed-files "${CHANGED[@]}" >"$CHECK_OUT" 2>&1
+          CHECK_RC=$?
+          cat "$CHECK_OUT"
+          if [ "$CHECK_RC" -ne 0 ]; then
+            {
+              echo "### Strassen Verification Failed: Static & Schema Check"
+              echo ""
+              echo "- **Submission:** \`$SUB_DIR\`"
+              echo ""
+              echo '```text'
+              cat "$CHECK_OUT"
+              echo '```'
+              echo ""
+              echo "**How to fix:** Run \`python3 scripts/check_submission.py $SUB_DIR\` locally, fix every listed issue, and push your update."
+            } >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$CHECK_OUT"
+            exit "$CHECK_RC"
+          fi
+          rm -f "$CHECK_OUT"
+
+      - name: Verify Correctness & Benchmark (ASan/UBSan + Callgrind + CT)
         id: bench
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p /tmp/pr-receipt
-          python3 scripts/run_benchmark.py "${{ steps.detect.outputs.submission_dir }}" -o /tmp/pr-receipt/receipt.json
+          SUB_DIR="${{ steps.detect.outputs.submission_dir }}"
+          BENCH_LOG=$(mktemp)
+
+          timeout 360 python3 scripts/run_benchmark.py "$SUB_DIR" --require-official -o /tmp/pr-receipt/receipt.json >"$BENCH_LOG" 2>&1
+          BENCH_RC=$?
+          if [ "$BENCH_RC" -ne 0 ]; then
+            cat "$BENCH_LOG" >&2
+            {
+              echo "### Strassen Verification Failed: Correctness or Benchmark Gate"
+              echo ""
+              echo "- **Submission:** \`$SUB_DIR\`"
+              if [ "$BENCH_RC" -eq 124 ]; then
+                echo "- **Reason:** Execution timed out after 360 seconds (possible infinite loop or excessive runtime)."
+              fi
+              echo ""
+              echo '```text'
+              tail -n 120 "$BENCH_LOG"
+              echo '```'
+              echo ""
+              echo "**How to fix:** Run \`python3 scripts/run_benchmark.py $SUB_DIR\` locally to reproduce and fix correctness, sanitizer, or constant-time errors."
+            } >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$BENCH_LOG"
+            exit "$BENCH_RC"
+          fi
+          cat "$BENCH_LOG"
+          rm -f "$BENCH_LOG"
+
           python3 scripts/update_leaderboard.py /tmp/pr-receipt/receipt.json --dry-run --markdown-out /tmp/pr-receipt/receipt.md
-          printf '%s\n' "${{ github.event.pull_request.number }}" > /tmp/pr-receipt/pr_number.txt
+          printf '%s
+' "${{ github.event.pull_request.number }}" > /tmp/pr-receipt/pr_number.txt
           cat /tmp/pr-receipt/receipt.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Verification Receipt Artifact

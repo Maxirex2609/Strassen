@@ -466,10 +466,29 @@
     );
   }
 
+  function fallbackCopyText(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function copyWithFeedback(btn, text, copiedLabel) {
     var labelEl = btn.querySelector(".btn-label") || btn;
     var orig = labelEl.textContent;
-    var doneText = copiedLabel || "Copied";
+    var doneText = copiedLabel || "Copied!";
     var done = function () {
       labelEl.textContent = doneText;
       btn.classList.add("copied");
@@ -480,24 +499,23 @@
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, done);
+      navigator.clipboard.writeText(text).then(done, function () {
+        fallbackCopyText(text);
+        done();
+      });
       return;
     }
 
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    } catch (e) {
-      // ignore fallback errors
-    }
+    fallbackCopyText(text);
     done();
+  }
+
+  function syncBodyScrollLock() {
+    var anyOpen =
+      (els.drawer && els.drawer.classList.contains("open")) ||
+      (els.impactModal && els.impactModal.classList.contains("open")) ||
+      (els.submitModal && els.submitModal.classList.contains("open"));
+    document.body.classList.toggle("modal-open", Boolean(anyOpen));
   }
 
   function applyTheme(theme) {
@@ -846,6 +864,7 @@
     closeSubmitModal();
     els.drawer.classList.add("open");
     els.drawer.setAttribute("aria-hidden", "false");
+    syncBodyScrollLock();
   }
 
   function computeContributorAggregates() {
@@ -857,7 +876,7 @@
       var chObj = challenges[cid];
       var pm = getProblemMeta(cid, chObj);
       var prioW = PRIORITY_WEIGHT[pm.priority] || 1;
-      var list = entriesMap[cid] || [];
+      var list = Array.isArray(entriesMap[cid]) ? entriesMap[cid] : [];
 
       list.forEach(function (entry) {
         var h = entry.handle;
@@ -1121,11 +1140,13 @@
     closeSubmitModal();
     els.impactModal.classList.add("open");
     els.impactModal.setAttribute("aria-hidden", "false");
+    syncBodyScrollLock();
   }
 
   function closeImpactCard() {
     els.impactModal.classList.remove("open");
     els.impactModal.setAttribute("aria-hidden", "true");
+    syncBodyScrollLock();
   }
 
   function openReceipt(cid, handle, returnToCid) {
@@ -1135,7 +1156,8 @@
     });
     if (!entry) return;
 
-    var chObj = state.data.challenges[cid];
+    var chObj = state.data && state.data.challenges ? state.data.challenges[cid] : null;
+    if (!chObj) return;
     var pm = getProblemMeta(cid, chObj);
     var m = entry.metrics || {};
     var tc = entry.toolchain || {};
@@ -1255,7 +1277,7 @@
       '<div class="drawer-badges">' +
         '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + statusBadgeText + "</span>" +
         '<span class="tier-pill ' + tierPillClass(pm) + '"><span class="tier-dot" aria-hidden="true"></span>' + pm.tier_label + "</span>" +
-        '<span class="type-pill">' + esc(entry.author_type) + " &middot; " + esc(entry.model_or_team) + "</span>" +
+        '<span class="type-pill">' + esc(entry.author_type || "unknown") + " &middot; " + esc(entry.model_or_team || "-") + "</span>" +
         mergedPill +
       "</div>" +
       '<div class="drawer-summary-grid">' +
@@ -1272,7 +1294,7 @@
       upstreamCta +
       "<div>" +
         '<h3 class="drawer-section-title">Approach</h3>' +
-        '<div class="approach-card">' + esc(entry.approach) + repoLinkHtml + "</div>" +
+        '<div class="approach-card">' + esc(entry.approach || "No approach summary provided.") + repoLinkHtml + "</div>" +
       "</div>" +
       "<div>" +
         '<h3 class="drawer-section-title">Performance Breakdown</h3>' +
@@ -1294,11 +1316,13 @@
     closeSubmitModal();
     els.drawer.classList.add("open");
     els.drawer.setAttribute("aria-hidden", "false");
+    syncBodyScrollLock();
   }
 
   function closeReceipt() {
     els.drawer.classList.remove("open");
     els.drawer.setAttribute("aria-hidden", "true");
+    syncBodyScrollLock();
     state.drawerReturnCid = null;
   }
 
@@ -1308,12 +1332,14 @@
     updateSubmissionGenerator();
     els.submitModal.classList.add("open");
     els.submitModal.setAttribute("aria-hidden", "false");
+    syncBodyScrollLock();
     els.navSubmit.classList.add("active");
   }
 
   function closeSubmitModal() {
     els.submitModal.classList.remove("open");
     els.submitModal.setAttribute("aria-hidden", "true");
+    syncBodyScrollLock();
     els.navSubmit.classList.remove("active");
   }
 

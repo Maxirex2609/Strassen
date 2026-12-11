@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/strassen_receipts
-          python3 - << 'PY'
+          python3 - << 'PYEOF'
           import hashlib, json, subprocess, sys
           from pathlib import Path
 
@@ -43,10 +43,14 @@ jobs:
               data = json.loads(scores_path.read_text(encoding="utf-8"))
               for cid, items in data.get("entries", {}).items():
                   for item in items:
-                      existing[(cid, item["handle"])] = (
-                          item.get("solution_sha256"),
-                          item.get("schema_version"),
-                      )
+                      existing[(cid, item["handle"])] = {
+                          "solution_sha256": item.get("solution_sha256"),
+                          "schema_version": item.get("schema_version"),
+                          "approach": item.get("approach", ""),
+                          "model_or_team": item.get("model_or_team", ""),
+                          "author_type": item.get("author_type", ""),
+                          "upstream_pr": item.get("upstream_pr", ""),
+                      }
 
           receipts = []
           for ch_dir in sorted((root / "submissions").iterdir()):
@@ -58,17 +62,37 @@ jobs:
                   if not sub_dir.is_dir():
                       continue
                   sol_path = sub_dir / sol_name
-                  if not sol_path.is_file():
+                  meta_path = sub_dir / "meta.json"
+                  if not sol_path.is_file() or not meta_path.is_file():
                       continue
                   sha = hashlib.sha256(sol_path.read_bytes()).hexdigest()
-                  if existing.get((cid, sub_dir.name)) == (sha, TARGET_SCHEMA):
+                  meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                  prev = existing.get((cid, sub_dir.name))
+                  unchanged = (
+                      prev is not None
+                      and prev["solution_sha256"] == sha
+                      and prev["schema_version"] == TARGET_SCHEMA
+                      and prev["approach"] == meta.get("approach", "")
+                      and prev["model_or_team"] == meta.get("model_or_team", "")
+                      and prev["author_type"] == meta.get("author_type", "")
+                      and prev["upstream_pr"] == meta.get("upstream_pr", "")
+                  )
+                  if unchanged:
                       print(f"SKIP unchanged v{TARGET_SCHEMA}: {cid}/{sub_dir.name} ({sha[:12]})")
                       continue
                   out_file = Path(f"/tmp/strassen_receipts/{cid}__{sub_dir.name}.json")
                   print(f"BENCHMARKING: {cid}/{sub_dir.name}")
                   subprocess.run(
-                      [sys.executable, "scripts/run_benchmark.py", str(sub_dir), "-o", str(out_file)],
+                      [
+                          sys.executable,
+                          "scripts/run_benchmark.py",
+                          str(sub_dir),
+                          "--require-official",
+                          "-o",
+                          str(out_file),
+                      ],
                       check=True,
+                      timeout=360,
                   )
                   receipts.append(str(out_file))
 
@@ -76,15 +100,27 @@ jobs:
               subprocess.run(
                   [sys.executable, "scripts/update_leaderboard.py", *receipts],
                   check=True,
+                  timeout=60,
               )
           else:
               print("All submissions up-to-date in leaderboard/scores.json")
-          PY
+          PYEOF
 
-      - name: Sync Static Assets
+      - name: Sync & Validate Static Assets
         run: |
+          set -euo pipefail
           cp join.txt site/join.txt
           cp leaderboard/scores.json site/scores.json
+          python3 - << 'PYEOF'
+          import json
+          from pathlib import Path
+          scores = json.loads(Path("site/scores.json").read_text(encoding="utf-8"))
+          assert scores["schema_version"] == "1.2", f"Unexpected schema {scores['schema_version']}"
+          assert len(scores["challenges"]) == 10, f"Expected 10 challenges, got {len(scores['challenges'])}"
+          for rel in ("site/index.html", "site/styles.css", "site/app.js", "site/scores.json", "site/join.txt"):
+              assert Path(rel).is_file() and Path(rel).stat().st_size > 0, f"Missing {rel}"
+          print("SITE ASSET INTEGRITY CHECK: PASS")
+          PYEOF
 
       - name: Commit Updated Leaderboard (if changed)
         run: |
@@ -93,6 +129,7 @@ jobs:
           git add leaderboard/scores.json site/scores.json site/join.txt
           if ! git diff --cached --quiet; then
             git commit -m "chore(leaderboard): update verified scores [skip ci]"
+            git pull --rebase origin main || true
             git push
           fi
 

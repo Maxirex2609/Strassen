@@ -1935,3 +1935,90 @@ body {
     text-align: left;
   }
 }
+
+/* v1.3.4 Universal Hardening */
+html,
+body {
+  overflow-x: clip;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.cmd-pill {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.cmd-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.problem-card,
+.card-inner,
+.card-body,
+.sector-header,
+.sector-title-group,
+.sector-desc {
+  min-width: 0;
+}
+
+.sector-desc,
+.problem-desc,
+.problem-goal,
+.approach-card {
+  overflow-wrap: anywhere;
+}
+
+.modal-panel,
+.impact-modal-panel {
+  max-width: min(680px, calc(100vw - 24px));
+}
+
+.impact-modal-panel {
+  max-width: min(580px, calc(100vw - 24px));
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .btn-primary,
+  .btn-secondary,
+  .cmd-copy-btn,
+  .nav-link,
+  .pill-tab,
+  .seg-btn,
+  .form-input,
+  .form-select,
+  .drawer-back-btn,
+  .spec-link,
+  .challenge-chip-btn,
+  .mini-copy-btn {
+    min-height: 40px;
+  }
+
+  .theme-toggle,
+  .icon-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .seg-toggle {
+    height: auto;
+    min-height: 46px;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .drawer-header,
+  .drawer-body,
+  .modal-body,
+  .impact-card-top,
+  .impact-modal-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

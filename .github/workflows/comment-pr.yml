@@ -51,7 +51,7 @@ jobs:
 
             const prNumRaw = fs.readFileSync(path.join(workDir, 'pr_number.txt'), 'utf8').trim();
             if (!/^[1-9][0-9]*$/.test(prNumRaw)) {
-              core.setFailed(`Invalid PR number in artifact: ${prNumRaw}`);
+              core.warning(`Invalid PR number in artifact: ${prNumRaw}; skipping comment.`);
               return;
             }
             const issueNumber = Number(prNumRaw);
@@ -59,27 +59,38 @@ jobs:
             const marker = '<!-- strassen-receipt -->';
             const fullBody = `${marker}\n${body}\n`;
 
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNumber,
-            });
-
-            const existing = comments.find(c => c.body && c.body.includes(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body: fullBody,
-              });
-              core.info(`Updated sticky receipt comment on PR #${issueNumber}`);
-            } else {
-              await github.rest.issues.createComment({
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issueNumber,
-                body: fullBody,
               });
-              core.info(`Created sticky receipt comment on PR #${issueNumber}`);
+
+              const existing = comments.find(c => c.body && c.body.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body: fullBody,
+                });
+                core.info(`Updated sticky receipt comment on PR #${issueNumber}`);
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: fullBody,
+                });
+                core.info(`Created sticky receipt comment on PR #${issueNumber}`);
+              }
+            } catch (err) {
+              const status = err && (err.status || (err.response && err.response.status));
+              if (status === 403 || status === 404) {
+                core.warning(
+                  `Unable to post PR comment (HTTP ${status}); full verification receipt is available in the Verify Submission PR Job Summary.`
+                );
+                return;
+              }
+              throw err;
             }

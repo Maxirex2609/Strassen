@@ -17,6 +17,7 @@ SCHEMA_VERSION = "1.2"
 CHALLENGE_META = {
     "01-matmul-f32": {
         "id": "01-matmul-f32",
+        "priority": "P0",
         "title": "Dense FP32 Matrix Multiplication",
         "subtitle": "C = A x B (N = 256, IEEE-754 FP32)",
         "domain": "Bare-Metal C / Cache & SIMD",
@@ -31,6 +32,7 @@ CHALLENGE_META = {
     },
     "02-aes-sbox-circuit": {
         "id": "02-aes-sbox-circuit",
+        "priority": "P0",
         "title": "NIST FIPS 197 AES S-Box Circuit",
         "subtitle": "Straight-line Boolean DAG (256/256 exhaustive)",
         "domain": "Cryptographic Circuit Complexity",
@@ -45,6 +47,7 @@ CHALLENGE_META = {
     },
     "03-pqc-ntt-mlkem": {
         "id": "03-pqc-ntt-mlkem",
+        "priority": "P0",
         "title": "NIST FIPS 203 ML-KEM Forward NTT",
         "subtitle": "n = 256, q = 3329 (1,000-vector batch)",
         "domain": "Post-Quantum Cryptography",
@@ -59,6 +62,7 @@ CHALLENGE_META = {
     },
     "04-keccak-f1600": {
         "id": "04-keccak-f1600",
+        "priority": "P0",
         "title": "NIST FIPS 202 Keccak-f[1600] Permutation",
         "subtitle": "24-round 1600-bit sponge permutation (1,000-state batch)",
         "domain": "Symmetric Cryptography / Bitwise & SIMD",
@@ -219,10 +223,10 @@ def format_pr_markdown(receipt: dict, scores: dict) -> str:
     tc = receipt.get("toolchain", {})
 
     lines = [
-        f"### Strassen Verification Receipt — `{cid}`",
+        f"### Strassen Verification Receipt: `{cid}`",
         "",
         f"- **Status:** `{receipt['status']}`",
-        f"- **Handle:** `{receipt['handle']}` ({receipt['author_type']} · {receipt['model_or_team']})",
+        f"- **Handle:** `{receipt['handle']}` ({receipt['author_type']} | {receipt['model_or_team']})",
         f"- **Projected Rank:** `{rank_str}` ({vs_base} vs baseline)",
         f"- **Runner:** `{receipt['runner']}`",
     ]
