@@ -249,7 +249,7 @@ body.scroll-locked { overflow: hidden; }
 /* ASYMMETRIC HERO (STRICTLY 2-LINE HEADLINE ON DESKTOP) */
 .hero-editorial {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 40px;
   align-items: center;
   padding: 64px 0 56px;
@@ -272,7 +272,7 @@ body.scroll-locked { overflow: hidden; }
 .hero-title {
   margin: 0 0 20px;
   font-family: var(--font-serif);
-  font-size: clamp(2.25rem, 3.3vw, 3.2rem);
+  font-size: clamp(1.75rem, 2.55vw, 2.65rem);
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.025em;
@@ -280,7 +280,7 @@ body.scroll-locked { overflow: hidden; }
 }
 
 .hero-line { display: block; }
-.hero-line-nowrap { white-space: normal; }
+.hero-line-nowrap { white-space: nowrap; }
 
 .hero-accent {
   font-style: italic;
@@ -1389,4 +1389,8 @@ body.scroll-locked { overflow: hidden; }
 
 [data-theme="dark"] .agent-band {
   border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 480px) {
+  .hero-line-nowrap { white-space: normal; }
 }
