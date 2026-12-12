@@ -1610,150 +1610,157 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
   border-color: rgba(17, 19, 24, 0.22) !important;
 }
 
-/* IMPACT MODAL ARCHIVAL OVERHAUL (LIGHT CREAM & WHITE + DARK OBSIDIAN) */
-#impact-modal .impact-modal-panel {
+/* OBSIDIAN HARDWARE CERTIFICATE OVERHAUL (UNIVERSAL LIGHT + DARK) */
+#impact-modal {
+  background: rgba(5, 7, 10, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+#impact-modal .impact-modal-panel,
+#impact-modal .impact-card-chrome {
   max-width: 680px !important;
-  border-radius: 8px !important;
+  background: #090B0E !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   overflow: hidden !important;
 }
 
-/* LIGHT MODE: WARM ARCHIVAL CREAM & CRISP WHITE */
-html:not([data-theme="dark"]) #impact-modal {
-  background: rgba(17, 19, 24, 0.48) !important;
-  backdrop-filter: blur(6px) !important;
-}
-
-html:not([data-theme="dark"]) #impact-modal .impact-modal-panel,
-html:not([data-theme="dark"]) #impact-modal .impact-card-chrome {
-  background: #F4F1EA !important;
-  color: #111318 !important;
-  border: 1px solid rgba(17, 19, 24, 0.16) !important;
-  box-shadow: 0 28px 70px rgba(17, 19, 24, 0.20) !important;
-}
-
-html:not([data-theme="dark"]) #impact-modal .impact-card-top {
-  background: #EAE5D9 !important;
-  border-bottom: 1px solid rgba(17, 19, 24, 0.12) !important;
+#impact-modal .impact-card-top {
+  background: #0D1015 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
   padding: 14px 22px !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal .brand-wordmark {
-  color: #111318 !important;
+#impact-modal .brand-wordmark {
+  color: #FFFFFF !important;
   font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal .cert-tag {
-  color: #5C6475 !important;
-  border-left: 1px solid rgba(17, 19, 24, 0.18) !important;
+#impact-modal .cert-tag {
+  color: #94A3B8 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
   padding-left: 10px !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal #impact-card-verified {
-  background: rgba(2, 132, 199, 0.10) !important;
-  color: #0369A1 !important;
-  border: 1px solid rgba(2, 132, 199, 0.30) !important;
+/* Fix VERIFIED pill (was blank white) */
+#impact-modal #impact-card-verified {
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: #38BDF8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important;
   font-weight: 600 !important;
 }
-
-html:not([data-theme="dark"]) #impact-modal #impact-card-verified .status-dot {
-  background: #0284C7 !important;
+#impact-modal #impact-card-verified .status-dot {
+  background: #38BDF8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8) !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal #impact-modal-close {
-  background: #FFFFFF !important;
-  color: #111318 !important;
-  border: 1px solid rgba(17, 19, 24, 0.18) !important;
-  border-radius: 5px !important;
+#impact-modal #impact-modal-close {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #CBD5E1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 4px !important;
+}
+#impact-modal #impact-modal-close:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #FFFFFF !important;
+  border-color: #38BDF8 !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal #impact-modal-close:hover {
-  border-color: #0284C7 !important;
-  color: #0284C7 !important;
+#impact-modal .impact-modal-body {
+  background: #090B0E !important;
+  color: #F8FAFC !important;
+  padding: 22px 24px 24px !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body {
-  background: #F4F1EA !important;
-  color: #111318 !important;
-  padding: 22px 24px !important;
+/* Fix the 3 top tags/pills (were blank white) */
+#impact-modal .impact-modal-body [class*="badge"],
+#impact-modal .impact-modal-body [class*="pill"],
+#impact-modal .impact-modal-body [class*="tag"],
+#impact-modal .impact-modal-body [class*="chip"] {
+  background: #12161D !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  font-weight: 500 !important;
 }
 
-/* Fix all 3 top badges/pills in light mode so they are 100% legible */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body .tier-pill,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body .badge,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body .pill,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body .chip,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="badge"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="pill"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="tag"] {
-  background: #FFFFFF !important;
-  color: #111318 !important;
-  border: 1px solid rgba(17, 19, 24, 0.18) !important;
-  font-weight: 600 !important;
+/* Crisp obsidian inner cards for quote, Challenge/Score/Verification grid & upstream box */
+#impact-modal .impact-modal-body blockquote,
+#impact-modal .impact-modal-body [class*="quote"],
+#impact-modal .impact-modal-body [class*="stat"],
+#impact-modal .impact-modal-body [class*="metric"],
+#impact-modal .impact-modal-body [class*="cell"],
+#impact-modal .impact-modal-body [class*="card"],
+#impact-modal .impact-modal-body [class*="upstream"],
+#impact-modal .impact-modal-body [class*="cta"] {
+  background: #0F1319 !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 4px !important;
 }
 
-/* Crisp white inner cards for quote, Challenge/Primary Score/Verification grid, and upstream box */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body blockquote,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="quote"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="stat"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="metric"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="cell"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="card"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="upstream"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="cta"] {
-  background: #FFFFFF !important;
-  color: #111318 !important;
-  border-color: rgba(17, 19, 24, 0.13) !important;
+#impact-modal .impact-modal-body blockquote,
+#impact-modal .impact-modal-body [class*="quote"] {
+  border-left: 3px solid #38BDF8 !important;
 }
 
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body blockquote,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="quote"] {
-  border-left: 3px solid #0284C7 !important;
+/* Force every heading, handle, and metric value to crisp white */
+#impact-modal .impact-modal-body h1,
+#impact-modal .impact-modal-body h2,
+#impact-modal .impact-modal-body h3,
+#impact-modal .impact-modal-body p,
+#impact-modal .impact-modal-body strong,
+#impact-modal .impact-modal-body dd,
+#impact-modal .impact-modal-body div {
+  color: #F8FAFC !important;
 }
 
-/* Guarantee every heading, contributor handle, and metric value is dark ink */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body h1,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body h2,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body h3,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body p,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body strong,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body dd,
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body span {
-  color: #111318;
+/* Subtle muted labels for kickers */
+#impact-modal .impact-modal-body [class*="label"],
+#impact-modal .impact-modal-body [class*="kicker"],
+#impact-modal .impact-modal-body dt {
+  color: #94A3B8 !important;
 }
 
-/* Big speedup number in Strassen Sky Blue */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="speedup"],
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body [class*="ratio"] {
-  color: #0284C7 !important;
+/* Speedup number in luminous Strassen Sky Blue */
+#impact-modal .impact-modal-body [class*="speedup"],
+#impact-modal .impact-modal-body [class*="ratio"] {
+  color: #38BDF8 !important;
 }
 
 /* High-contrast Sky Blue links for ggml-org/llama.cpp & Target Repo */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body a {
-  color: #0369A1 !important;
-  font-weight: 600 !important;
-  text-decoration: underline !important;
-  text-underline-offset: 2px !important;
-}
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body a:hover {
-  color: #0284C7 !important;
-}
-
-/* Bottom buttons */
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body button {
-  background: #FFFFFF !important;
-  color: #111318 !important;
-  border: 1px solid rgba(17, 19, 24, 0.20) !important;
-  font-weight: 500 !important;
-}
-html:not([data-theme="dark"]) #impact-modal .impact-modal-body button:last-of-type {
-  background: #0284C7 !important;
-  color: #FFFFFF !important;
-  border-color: #0284C7 !important;
-  font-weight: 600 !important;
-}
-
-/* DARK MODE: HIGH-CONTRAST LINKS & PILLS TOO */
-html[data-theme="dark"] #impact-modal .impact-modal-body a {
+#impact-modal .impact-modal-body a {
   color: #38BDF8 !important;
   font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+#impact-modal .impact-modal-body a:hover {
+  color: #7DD3FC !important;
+}
+
+/* Precision action buttons */
+#impact-modal .impact-modal-body button {
+  background: #12161D !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+}
+#impact-modal .impact-modal-body button:hover {
+  border-color: #38BDF8 !important;
+  color: #FFFFFF !important;
+}
+#impact-modal .impact-modal-body button:last-of-type {
+  background: #F8FAFC !important;
+  color: #090B0E !important;
+  border-color: #F8FAFC !important;
+  font-weight: 600 !important;
+}
+#impact-modal .impact-modal-body button:last-of-type:hover {
+  background: #38BDF8 !important;
+  border-color: #38BDF8 !important;
+  color: #05070A !important;
 }
