@@ -1764,3 +1764,87 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
   border-color: #38BDF8 !important;
   color: #05070A !important;
 }
+
+/* TYPOGRAPHY & EXPANDED CARD FORMATTING POLISH */
+.editorial-heading,
+.editorial-strip h2,
+.tier-heading {
+  text-wrap: balance;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.tier-desc,
+.context-desc,
+.editorial-strip p {
+  text-wrap: pretty;
+  line-height: 1.55;
+  max-width: 66ch;
+}
+
+/* Keep card headers, badges, tier tags, and metric labels on crisp single lines */
+.problem-card h3,
+.challenge-card h3,
+.card-title,
+.tier-kicker,
+.metric-label,
+.stat-label,
+.badge,
+.pill,
+.chip,
+.status-pill,
+.tier-pill {
+  white-space: nowrap;
+}
+
+/* Expanded cards & notebook monograph body: clean measure, zero cramped wrapping */
+.problem-card,
+.challenge-card,
+.expanded-card,
+.card-expanded,
+.notebook-card,
+.monograph-card,
+.drawer-body,
+[class*="expand"] {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.problem-card p,
+.challenge-card p,
+.expanded-card p,
+.card-expanded p,
+.notebook-card p,
+.monograph-card p,
+.drawer-body p {
+  text-wrap: pretty;
+  line-height: 1.6;
+  max-width: 65ch;
+  letter-spacing: -0.005em;
+}
+
+/* Prevent flex/grid children inside expanded cards from squeezing text into skinny columns */
+.problem-card > *,
+.challenge-card > *,
+.expanded-card > *,
+.card-expanded > *,
+.drawer-body > * {
+  min-width: 0;
+}
+
+/* Clean tabular alignment for inline metrics inside expanded cards */
+.problem-card .mono,
+.challenge-card .mono,
+.expanded-card .mono,
+.drawer-body .mono {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .problem-card h3,
+  .challenge-card h3,
+  .card-title {
+    white-space: normal;
+  }
+}
