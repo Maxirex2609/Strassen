@@ -1848,3 +1848,272 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
     white-space: normal;
   }
 }
+
+/* CARD GRID & HOVER MONOGRAPH POLISH */
+
+/* 1. Resting Card Grid: 22px gap, crisp 1px borders, generous breathing room */
+.problem-grid,
+.problems-grid,
+.cards-grid,
+[id^="grid-"] {
+  display: grid !important;
+  gap: 22px !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.problem-card {
+  position: relative !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(17, 19, 24, 0.14) !important;
+  background: #FAF8F4 !important;
+  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+html[data-theme="dark"] .problem-card {
+  background: #0D1015 !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+.problem-card .card-inner {
+  padding: 26px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+/* Stronger hierarchy: title + top-right speedup pop clearly over secondary metadata */
+.problem-card .problem-title {
+  font-family: var(--font-serif) !important;
+  font-size: 1.42rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.015em !important;
+  color: #111315 !important;
+  margin: 2px 0 6px !important;
+}
+
+html[data-theme="dark"] .problem-card .problem-title {
+  color: #F8FAFC !important;
+}
+
+.problem-card .card-speedup {
+  font-size: 1.55rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  color: #0284C7 !important;
+}
+
+html[data-theme="dark"] .problem-card .card-speedup {
+  color: #38BDF8 !important;
+}
+
+.problem-card .problem-desc {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #3F4654 !important;
+}
+
+html[data-theme="dark"] .problem-card .problem-desc {
+  color: #A1A9B8 !important;
+}
+
+/* Borderless middle-dot metadata strip */
+.dim-tags-strip {
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  color: #5C6475 !important;
+  padding: 2px 0 !important;
+}
+
+html[data-theme="dark"] .dim-tags-strip {
+  color: #8B95A5 !important;
+}
+
+.dim-tags-strip .dim-dot {
+  color: #0284C7 !important;
+  margin: 0 4px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark"] .dim-tags-strip .dim-dot {
+  color: #38BDF8 !important;
+}
+
+/* Clean bottom action row separated from Upstream line */
+.problem-card .used-in-link {
+  display: inline-flex !important;
+  margin-top: 6px !important;
+  padding-bottom: 4px !important;
+}
+
+.problem-card .card-footer {
+  margin-top: 6px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid rgba(17, 19, 24, 0.10) !important;
+}
+
+html[data-theme="dark"] .problem-card .card-footer {
+  border-top-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 2. Spotlight Dimming on Sibling Cards When Any Monograph Is Hovered */
+.problem-grid:has(.problem-card:hover) .problem-card:not(:hover),
+.problems-grid:has(.problem-card:hover) .problem-card:not(:hover),
+[id^="grid-"]:has(.problem-card:hover) .problem-card:not(:hover) {
+  opacity: 0.45 !important;
+}
+
+.problem-card:hover {
+  z-index: 40 !important;
+  border-color: #38BDF8 !important;
+}
+
+/* 3. Expanded Hover Monograph: 100% Opaque, Zero Bleed-Through, Razor-Sharp */
+.notebook-hover-popover {
+  background: #FAF8F4 !important;
+  color: #111315 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #38BDF8 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.24) !important;
+  -webkit-font-smoothing: antialiased !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease !important;
+}
+
+.problem-card:hover .notebook-hover-popover,
+.problem-card:focus-within .notebook-hover-popover {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover {
+  background: #0D1015 !important;
+  color: #F3F4F6 !important;
+  border: 1px solid #38BDF8 !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* Generous internal text column padding & crisp typography */
+.notebook-hover-popover .nb-copy,
+.notebook-hover-popover .monograph-copy,
+.notebook-hover-popover .nb-left,
+.notebook-hover-popover .nb-body {
+  padding: 28px 32px !important;
+  background: #FAF8F4 !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover .nb-copy,
+html[data-theme="dark"] .notebook-hover-popover .monograph-copy,
+html[data-theme="dark"] .notebook-hover-popover .nb-left,
+html[data-theme="dark"] .notebook-hover-popover .nb-body {
+  background: #0D1015 !important;
+}
+
+.notebook-hover-popover p,
+.notebook-hover-popover li {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #111315 !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover p,
+html[data-theme="dark"] .notebook-hover-popover li {
+  color: #F3F4F6 !important;
+}
+
+/* 2x2 Hairline Technical Spec Grid inside Monograph */
+.notebook-hover-popover .nb-specs,
+.notebook-hover-popover .nb-grid,
+.notebook-hover-popover .spec-grid,
+.notebook-hover-popover dl {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px 20px !important;
+  padding-top: 14px !important;
+  margin-top: 14px !important;
+  border-top: 1px solid rgba(17, 19, 24, 0.12) !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover .nb-specs,
+html[data-theme="dark"] .notebook-hover-popover .nb-grid,
+html[data-theme="dark"] .notebook-hover-popover .spec-grid,
+html[data-theme="dark"] .notebook-hover-popover dl {
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.notebook-hover-popover dt,
+.notebook-hover-popover [class*="spec-k"],
+.notebook-hover-popover [class*="spec-label"] {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: #5C6475 !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover dt,
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-k"],
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-label"] {
+  color: #94A3B8 !important;
+}
+
+.notebook-hover-popover dd,
+.notebook-hover-popover [class*="spec-v"],
+.notebook-hover-popover [class*="spec-val"] {
+  font-family: var(--font-mono) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #111315 !important;
+  margin: 3px 0 0 !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover dd,
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-v"],
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-val"] {
+  color: #F8FAFC !important;
+}
+
+/* Framed Art Plate & Catalog Caption inside Monograph */
+.notebook-hover-popover .nb-art-wrap,
+.notebook-hover-popover .nb-plate,
+.notebook-hover-popover figure {
+  padding: 16px !important;
+  background: #F0ECE1 !important;
+  border-left: 1px solid rgba(17, 19, 24, 0.10) !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover .nb-art-wrap,
+html[data-theme="dark"] .notebook-hover-popover .nb-plate,
+html[data-theme="dark"] .notebook-hover-popover figure {
+  background: #080A0E !important;
+  border-left-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.notebook-hover-popover img {
+  border: 1px solid rgba(17, 19, 24, 0.16) !important;
+  border-radius: 3px !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover img {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.notebook-hover-popover figcaption,
+.notebook-hover-popover [class*="caption"] {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.10em !important;
+  text-transform: uppercase !important;
+  color: #5C6475 !important;
+  margin-top: 8px !important;
+}
+
+html[data-theme="dark"] .notebook-hover-popover figcaption,
+html[data-theme="dark"] .notebook-hover-popover [class*="caption"] {
+  color: #94A3B8 !important;
+}

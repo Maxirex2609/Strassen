@@ -1043,8 +1043,8 @@
           '<div class="card-body">' +
             '<h3 class="problem-title">' + esc(pm.plain_title) + "</h3>" +
             '<p class="problem-desc">' + renderProse(pm.real_world_impact) + "</p>" +
-            '<div class="dim-tags mono">' +
-              ms.tags.map(function (t) { return '<span class="dim-tag">' + esc(t) + "</span>"; }).join("") +
+            '<div class="dim-tags-strip mono">' +
+              ms.tags.map(function (t) { return esc(t).toUpperCase(); }).join(' <span class="dim-dot">&middot;</span> ') +
             "</div>" +
             '<div class="card-bars">' +
               '<div class="diff-row mono">' +
