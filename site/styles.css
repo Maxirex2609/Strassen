@@ -1765,7 +1765,15 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
   color: #05070A !important;
 }
 
-/* TYPOGRAPHY & EXPANDED CARD FORMATTING POLISH */
+/* CLEAN PRODUCTION UI POLISH (v1.2.0) */
+
+/* Native ClearType sharpness on 1080p Windows displays */
+html, body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: auto;
+}
+
 .editorial-heading,
 .editorial-strip h2,
 .tier-heading {
@@ -1774,94 +1782,21 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
   letter-spacing: -0.025em;
 }
 
-.tier-desc,
-.context-desc,
-.editorial-strip p {
-  text-wrap: pretty;
-  line-height: 1.55;
-  max-width: 66ch;
-}
-
-/* Keep card headers, badges, tier tags, and metric labels on crisp single lines */
-.problem-card h3,
-.challenge-card h3,
-.card-title,
-.tier-kicker,
-.metric-label,
-.stat-label,
-.badge,
-.pill,
-.chip,
-.status-pill,
-.tier-pill {
-  white-space: nowrap;
-}
-
-/* Expanded cards & notebook monograph body: clean measure, zero cramped wrapping */
-.problem-card,
-.challenge-card,
-.expanded-card,
-.card-expanded,
-.notebook-card,
-.monograph-card,
-.drawer-body,
-[class*="expand"] {
-  word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.problem-card p,
-.challenge-card p,
-.expanded-card p,
-.card-expanded p,
-.notebook-card p,
-.monograph-card p,
-.drawer-body p {
-  text-wrap: pretty;
-  line-height: 1.6;
-  max-width: 65ch;
-  letter-spacing: -0.005em;
-}
-
-/* Prevent flex/grid children inside expanded cards from squeezing text into skinny columns */
-.problem-card > *,
-.challenge-card > *,
-.expanded-card > *,
-.card-expanded > *,
-.drawer-body > * {
-  min-width: 0;
-}
-
-/* Clean tabular alignment for inline metrics inside expanded cards */
-
-
-@media (max-width: 640px) {
-  .problem-card h3,
-  .challenge-card h3,
-  .card-title {
-    white-space: normal;
-  }
-}
-
-/* CARD GRID & HOVER MONOGRAPH POLISH */
-
-/* 1. Resting Card Grid: 22px gap, crisp 1px borders, generous breathing room */
+/* 1. Resting Card Grid: clean 22px breathing room & strong hierarchy */
 .problem-grid,
 .problems-grid,
-.cards-grid,
 [id^="grid-"] {
-  display: grid !important;
   gap: 22px !important;
   background: transparent !important;
   border: none !important;
 }
 
 .problem-card {
-  position: relative !important;
+  position: relative;
   border-radius: 4px !important;
   border: 1px solid rgba(17, 19, 24, 0.14) !important;
   background: #FAF8F4 !important;
-  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 html[data-theme="dark"] .problem-card {
@@ -1870,31 +1805,24 @@ html[data-theme="dark"] .problem-card {
 }
 
 .problem-card .card-inner {
-  padding: 26px 28px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 14px !important;
+  padding: 24px 26px !important;
 }
 
-/* Stronger hierarchy: title + top-right speedup pop clearly over secondary metadata */
 .problem-card .problem-title {
   font-family: var(--font-serif) !important;
-  font-size: 1.42rem !important;
-  font-weight: 500 !important;
+  font-size: 1.4rem !important;
+  font-weight: 600 !important;
   line-height: 1.2 !important;
-  letter-spacing: -0.015em !important;
-  color: #111315 !important;
-  margin: 2px 0 6px !important;
+  color: #0B0D11 !important;
 }
 
 html[data-theme="dark"] .problem-card .problem-title {
-  color: #F8FAFC !important;
+  color: #FFFFFF !important;
 }
 
 .problem-card .card-speedup {
-  font-size: 1.55rem !important;
+  font-size: 1.5rem !important;
   font-weight: 700 !important;
-  letter-spacing: -0.03em !important;
   color: #0284C7 !important;
 }
 
@@ -1905,45 +1833,37 @@ html[data-theme="dark"] .problem-card .card-speedup {
 .problem-card .problem-desc {
   font-size: 13.5px !important;
   line-height: 1.55 !important;
-  color: #3F4654 !important;
+  color: #272D38 !important;
 }
 
 html[data-theme="dark"] .problem-card .problem-desc {
-  color: #A1A9B8 !important;
+  color: #C7CEDB !important;
 }
 
 /* Borderless middle-dot metadata strip */
 .dim-tags-strip {
-  font-size: 10.5px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.08em !important;
-  color: #5C6475 !important;
-  padding: 2px 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  color: #4B5563 !important;
+  padding: 2px 0;
 }
 
 html[data-theme="dark"] .dim-tags-strip {
-  color: #8B95A5 !important;
+  color: #94A3B8 !important;
 }
 
 .dim-tags-strip .dim-dot {
   color: #0284C7 !important;
-  margin: 0 4px !important;
-  font-weight: 700 !important;
+  margin: 0 4px;
 }
 
 html[data-theme="dark"] .dim-tags-strip .dim-dot {
   color: #38BDF8 !important;
 }
 
-/* Clean bottom action row separated from Upstream line */
-.problem-card .used-in-link {
-  display: inline-flex !important;
-  margin-top: 6px !important;
-  padding-bottom: 4px !important;
-}
-
 .problem-card .card-footer {
-  margin-top: 6px !important;
+  margin-top: 8px !important;
   padding-top: 14px !important;
   border-top: 1px solid rgba(17, 19, 24, 0.10) !important;
 }
@@ -1952,19 +1872,19 @@ html[data-theme="dark"] .problem-card .card-footer {
   border-top-color: rgba(255, 255, 255, 0.09) !important;
 }
 
-/* 2. Spotlight Dimming on Sibling Cards When Any Monograph Is Hovered */
+/* 2. Sibling Spotlight Dimming on Hover */
 .problem-grid:has(.problem-card:hover) .problem-card:not(:hover),
 .problems-grid:has(.problem-card:hover) .problem-card:not(:hover),
 [id^="grid-"]:has(.problem-card:hover) .problem-card:not(:hover) {
-  opacity: 0.45 !important;
+  opacity: 0.42;
 }
 
 .problem-card:hover {
-  z-index: 40 !important;
+  z-index: 40;
   border-color: #38BDF8 !important;
 }
 
-/* 3. Expanded Hover Monograph: 100% Opaque, Zero Bleed-Through, Razor-Sharp */
+/* 3. Hover Monograph: 100% Opaque, Original Layout Preserved, Bounded Image, Sharp Text */
 .notebook-hover-popover {
   background: #FAF8F4 !important;
   color: #111315 !important;
@@ -1972,267 +1892,60 @@ html[data-theme="dark"] .problem-card .card-footer {
   -webkit-backdrop-filter: none !important;
   border: 1px solid #38BDF8 !important;
   border-radius: 6px !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.24) !important;
-  -webkit-font-smoothing: antialiased !important;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease, transform 160ms ease !important;
-}
-
-.problem-card:hover .notebook-hover-popover,
-.problem-card:focus-within .notebook-hover-popover {
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24) !important;
+  overflow: hidden !important;
 }
 
 html[data-theme="dark"] .notebook-hover-popover {
   background: #0D1015 !important;
   color: #F3F4F6 !important;
-  border: 1px solid #38BDF8 !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72) !important;
+  border-color: #38BDF8 !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78) !important;
 }
 
-/* Generous internal text column padding & crisp typography */
-.notebook-hover-popover .nb-copy,
-.notebook-hover-popover .monograph-copy,
-.notebook-hover-popover .nb-left,
-.notebook-hover-popover .nb-body {
-  padding: 28px 32px !important;
-  background: #FAF8F4 !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover .nb-copy,
-html[data-theme="dark"] .notebook-hover-popover .monograph-copy,
-html[data-theme="dark"] .notebook-hover-popover .nb-left,
-html[data-theme="dark"] .notebook-hover-popover .nb-body {
-  background: #0D1015 !important;
-}
-
-.notebook-hover-popover p,
-.notebook-hover-popover li {
-  font-size: 13.5px !important;
-  line-height: 1.55 !important;
-  color: #111315 !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover p,
-html[data-theme="dark"] .notebook-hover-popover li {
-  color: #F3F4F6 !important;
-}
-
-/* 2x2 Hairline Technical Spec Grid inside Monograph */
-.notebook-hover-popover .nb-specs,
-.notebook-hover-popover .nb-grid,
-.notebook-hover-popover .spec-grid,
-.notebook-hover-popover dl {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 14px 20px !important;
-  padding-top: 14px !important;
-  margin-top: 14px !important;
-  border-top: 1px solid rgba(17, 19, 24, 0.12) !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover .nb-specs,
-html[data-theme="dark"] .notebook-hover-popover .nb-grid,
-html[data-theme="dark"] .notebook-hover-popover .spec-grid,
-html[data-theme="dark"] .notebook-hover-popover dl {
-  border-top-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-.notebook-hover-popover dt,
-.notebook-hover-popover [class*="spec-k"],
-.notebook-hover-popover [class*="spec-label"] {
-  font-family: var(--font-mono) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.09em !important;
-  text-transform: uppercase !important;
-  color: #5C6475 !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover dt,
-html[data-theme="dark"] .notebook-hover-popover [class*="spec-k"],
-html[data-theme="dark"] .notebook-hover-popover [class*="spec-label"] {
-  color: #94A3B8 !important;
-}
-
-.notebook-hover-popover dd,
-.notebook-hover-popover [class*="spec-v"],
-.notebook-hover-popover [class*="spec-val"] {
-  font-family: var(--font-mono) !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  color: #111315 !important;
-  margin: 3px 0 0 !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover dd,
-html[data-theme="dark"] .notebook-hover-popover [class*="spec-v"],
-html[data-theme="dark"] .notebook-hover-popover [class*="spec-val"] {
-  color: #F8FAFC !important;
-}
-
-/* Framed Art Plate & Catalog Caption inside Monograph */
-.notebook-hover-popover .nb-art-wrap,
-.notebook-hover-popover .nb-plate,
-.notebook-hover-popover figure {
-  padding: 16px !important;
-  background: #F0ECE1 !important;
-  border-left: 1px solid rgba(17, 19, 24, 0.10) !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover .nb-art-wrap,
-html[data-theme="dark"] .notebook-hover-popover .nb-plate,
-html[data-theme="dark"] .notebook-hover-popover figure {
-  background: #080A0E !important;
-  border-left-color: rgba(255, 255, 255, 0.10) !important;
-}
-
+/* Never let artwork stretch or break the popover height */
 .notebook-hover-popover img {
-  border: 1px solid rgba(17, 19, 24, 0.16) !important;
-  border-radius: 3px !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 440px;
+  object-fit: cover;
 }
 
-html[data-theme="dark"] .notebook-hover-popover img {
-  border-color: rgba(255, 255, 255, 0.14) !important;
-}
-
-.notebook-hover-popover figcaption,
-.notebook-hover-popover [class*="caption"] {
-  font-family: var(--font-mono) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.10em !important;
-  text-transform: uppercase !important;
-  color: #5C6475 !important;
-  margin-top: 8px !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover figcaption,
-html[data-theme="dark"] .notebook-hover-popover [class*="caption"] {
-  color: #94A3B8 !important;
-}
-
-/* CRISP TEXT & HOVER MONOGRAPH LAYOUT FIX (v1.1.2) */
-html, body {
-  -webkit-font-smoothing: auto !important;
-  -moz-osx-font-smoothing: auto !important;
-  text-rendering: auto !important;
-}
-
-/* Give the hover monograph proper breathing room so the text column is never squeezed */
-.notebook-hover-popover {
-  width: min(820px, 90vw) !important;
-  max-width: 90vw !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-
-/* Balance art plate vs text column inside the monograph spread */
-.notebook-hover-popover > div,
-.notebook-hover-popover .notebook-spread,
-.notebook-hover-popover .nb-spread {
-  display: grid !important;
-  grid-template-columns: 310px minmax(0, 1fr) !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-/* Prevent any text clipping or horizontal collisions inside the monograph */
+/* Guarantee clean wrapping & high-contrast ink inside the monograph */
 .notebook-hover-popover * {
-  box-sizing: border-box !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
-.notebook-hover-popover .mono,
-.notebook-hover-popover h1,
 .notebook-hover-popover h2,
 .notebook-hover-popover h3,
-.notebook-hover-popover h4,
 .notebook-hover-popover p,
 .notebook-hover-popover li,
 .notebook-hover-popover span,
 .notebook-hover-popover dt,
 .notebook-hover-popover dd {
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
-/* Clean, well-proportioned monograph typography */
-.notebook-hover-popover .nb-copy,
-.notebook-hover-popover .monograph-copy,
-.notebook-hover-popover .nb-left,
-.notebook-hover-popover .nb-right,
-.notebook-hover-popover .nb-body,
-.notebook-hover-popover .notebook-body {
-  padding: 22px 26px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  overflow: hidden !important;
-}
-
-.notebook-hover-popover h2,
-.notebook-hover-popover h3 {
-  font-size: 1.32rem !important;
-  line-height: 1.2 !important;
-  margin: 0 0 4px !important;
-}
-
-.notebook-hover-popover p,
-.notebook-hover-popover li {
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  margin: 0 !important;
-}
-
-.notebook-hover-popover ul {
-  margin: 2px 0 0 !important;
-  padding-left: 16px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-}
-
-/* Fix 2x2 spec grid so labels and values never collide */
-.notebook-hover-popover .nb-specs,
-.notebook-hover-popover .nb-grid,
-.notebook-hover-popover .spec-grid,
-.notebook-hover-popover dl {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px 18px !important;
-  margin-top: 8px !important;
-  padding-top: 12px !important;
-}
-
-.notebook-hover-popover dt,
-.notebook-hover-popover [class*="spec-k"],
-.notebook-hover-popover [class*="spec-label"] {
-  font-size: 10px !important;
-  line-height: 1.3 !important;
-  letter-spacing: 0.06em !important;
-  text-transform: uppercase !important;
-  font-weight: 600 !important;
-}
-
-.notebook-hover-popover dd,
-.notebook-hover-popover [class*="spec-v"],
-.notebook-hover-popover [class*="spec-val"] {
-  font-size: 12px !important;
-  line-height: 1.35 !important;
-  font-weight: 600 !important;
-  margin: 3px 0 0 !important;
-}
-
-/* High-contrast crisp ink in both themes */
 html:not([data-theme="dark"]) .notebook-hover-popover h2,
-html:not([data-theme="dark"]) .notebook-hover-popover h3 { color: #090B0E !important; }
+html:not([data-theme="dark"]) .notebook-hover-popover h3,
+html:not([data-theme="dark"]) .notebook-hover-popover dd {
+  color: #090B0E !important;
+}
+
 html:not([data-theme="dark"]) .notebook-hover-popover p,
-html:not([data-theme="dark"]) .notebook-hover-popover li { color: #1A1F29 !important; }
+html:not([data-theme="dark"]) .notebook-hover-popover li {
+  color: #1F242D !important;
+}
 
 html[data-theme="dark"] .notebook-hover-popover h2,
-html[data-theme="dark"] .notebook-hover-popover h3 { color: #FFFFFF !important; }
+html[data-theme="dark"] .notebook-hover-popover h3,
+html[data-theme="dark"] .notebook-hover-popover dd {
+  color: #FFFFFF !important;
+}
+
 html[data-theme="dark"] .notebook-hover-popover p,
-html[data-theme="dark"] .notebook-hover-popover li { color: #E5E7EB !important; }
+html[data-theme="dark"] .notebook-hover-popover li {
+  color: #E5E7EB !important;
+}
