@@ -14,6 +14,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  STRASSEN_FUZZ_SEED: ${{ secrets.STRASSEN_FUZZ_SEED }}
+
 jobs:
   build-and-score:
     runs-on: ubuntu-24.04

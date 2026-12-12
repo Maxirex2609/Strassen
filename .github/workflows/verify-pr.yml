@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 
+env:
+  STRASSEN_FUZZ_SEED: ${{ secrets.STRASSEN_FUZZ_SEED }}
+
 jobs:
   verify:
     runs-on: ubuntu-24.04

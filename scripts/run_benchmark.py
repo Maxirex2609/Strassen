@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+import os
+try:
+    from scripts.fuzz_gate import get_fuzz_seed, run_local_perf
+except ImportError:
+    from fuzz_gate import get_fuzz_seed, run_local_perf
+os.environ.setdefault('STRASSEN_FUZZ_SEED', str(get_fuzz_seed()))
 """Verify correctness (ASan/UBSan + checksum) and benchmark a Strassen submission."""
 
-from __future__ import annotations
 
 import argparse
 import datetime as dt
@@ -547,7 +553,7 @@ def main() -> int:
     parser.add_argument("--output", "-o", default=None, help="Optional path to write JSON receipt")
     parser.add_argument("--local-only", action="store_true", help="Force local correctness + wall-clock mode without Valgrind")
     parser.add_argument("--require-official", action="store_true", help="Require Linux Valgrind Callgrind + Memcheck CT scoring (used in CI)")
-    args = parser.parse_args()
+    args = parser.add_argument('--perf', action='store_true', help='Report local perf stat cycles/IPC') or parser.parse_args()
 
     if args.list:
         print_challenge_list()

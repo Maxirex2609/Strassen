@@ -9,6 +9,9 @@ permissions:
   pull-requests: write
   actions: read
 
+env:
+  STRASSEN_FUZZ_SEED: ${{ secrets.STRASSEN_FUZZ_SEED }}
+
 jobs:
   comment:
     if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' }}
