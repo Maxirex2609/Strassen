@@ -2117,3 +2117,99 @@ html[data-theme="dark"] .notebook-hover-popover figcaption,
 html[data-theme="dark"] .notebook-hover-popover [class*="caption"] {
   color: #94A3B8 !important;
 }
+
+/* CRISP 1080P TEXT & ZERO-BLUR RENDERING */
+html, body, *, *::before, *::after {
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+  text-rendering: auto !important;
+}
+
+/* Kill fractional-pixel GPU blur on resting cards & expanded hover monographs */
+.problem-card,
+.problem-card:hover,
+.notebook-hover-popover,
+.problem-card:hover .notebook-hover-popover,
+.problem-card:focus-within .notebook-hover-popover {
+  transform: none !important;
+  will-change: auto !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Higher-contrast, sharper ink in Light Mode */
+html:not([data-theme="dark"]) body {
+  color: #0B0D11 !important;
+}
+html:not([data-theme="dark"]) .problem-card .problem-title,
+html:not([data-theme="dark"]) .notebook-hover-popover h1,
+html:not([data-theme="dark"]) .notebook-hover-popover h2,
+html:not([data-theme="dark"]) .notebook-hover-popover h3 {
+  color: #090B0E !important;
+  font-weight: 600 !important;
+}
+html:not([data-theme="dark"]) .problem-card .problem-desc,
+html:not([data-theme="dark"]) .notebook-hover-popover p,
+html:not([data-theme="dark"]) .notebook-hover-popover li {
+  color: #1A1F29 !important;
+  font-size: 14px !important;
+  line-height: 1.58 !important;
+}
+html:not([data-theme="dark"]) .dim-tags-strip,
+html:not([data-theme="dark"]) .notebook-hover-popover dt,
+html:not([data-theme="dark"]) .notebook-hover-popover [class*="spec-k"],
+html:not([data-theme="dark"]) .notebook-hover-popover [class*="spec-label"] {
+  color: #374151 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+}
+
+/* Higher-contrast, sharper ink in Dark Mode */
+html[data-theme="dark"] body {
+  color: #F8FAFC !important;
+}
+html[data-theme="dark"] .problem-card .problem-title,
+html[data-theme="dark"] .notebook-hover-popover h1,
+html[data-theme="dark"] .notebook-hover-popover h2,
+html[data-theme="dark"] .notebook-hover-popover h3 {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"] .problem-card .problem-desc,
+html[data-theme="dark"] .notebook-hover-popover p,
+html[data-theme="dark"] .notebook-hover-popover li {
+  color: #E5E7EB !important;
+  font-size: 14px !important;
+  line-height: 1.58 !important;
+}
+html[data-theme="dark"] .dim-tags-strip,
+html[data-theme="dark"] .notebook-hover-popover dt,
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-k"],
+html[data-theme="dark"] .notebook-hover-popover [class*="spec-label"] {
+  color: #CBD5E1 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+}
+
+/* Eliminate sub-11px fuzzy mono labels everywhere */
+.mono,
+.tier-micro,
+.ct-tag,
+.diff-row,
+.limit-labels,
+.used-in-link,
+.archival-metric-k,
+.sim-roofline-labels {
+  font-size: max(11.5px, 1em);
+  font-weight: 500;
+}
+
+.notebook-hover-popover dd,
+.notebook-hover-popover [class*="spec-v"],
+.notebook-hover-popover [class*="spec-val"] {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
