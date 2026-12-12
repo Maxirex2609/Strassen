@@ -1567,3 +1567,45 @@ html[data-theme="dark"] .instrument-copy-btn:hover { border-color: #38BDF8; colo
 @media (max-width: 480px) {
   .hero-line-nowrap { white-space: normal; }
 }
+
+/* LIGHT MODE CREAM & BLUE HERO PLATE OVERRIDE */
+html:not([data-theme="dark"]) .instrument-panel {
+  background: #F4F1EA !important;
+  color: #111318 !important;
+  border: 1px solid rgba(17, 19, 24, 0.16) !important;
+  box-shadow: 0 12px 30px rgba(17, 19, 24, 0.07) !important;
+}
+html:not([data-theme="dark"]) .sim-tabs,
+html:not([data-theme="dark"]) .instrument-cmd-strip {
+  background: #EAE5D9 !important;
+  border-color: rgba(17, 19, 24, 0.12) !important;
+}
+html:not([data-theme="dark"]) .sim-tab { color: #4B5262 !important; }
+html:not([data-theme="dark"]) .sim-tab.active {
+  background: #F4F1EA !important;
+  color: #0369A1 !important;
+  border-bottom-color: #0284C7 !important;
+}
+html:not([data-theme="dark"]) .archival-plate-stage { background: #EAE5D9 !important; }
+html:not([data-theme="dark"]) .archival-plate-scrim {
+  background: linear-gradient(to bottom, rgba(244,241,234,0) 0%, rgba(244,241,234,0.28) 38%, rgba(244,241,234,0.92) 74%, #F4F1EA 100%) !important;
+}
+html:not([data-theme="dark"]) .archival-title,
+html:not([data-theme="dark"]) .archival-metric-v,
+html:not([data-theme="dark"]) .cmd-text { color: #111318 !important; }
+html:not([data-theme="dark"]) .archival-upstream,
+html:not([data-theme="dark"]) .archival-metric-v.accent,
+html:not([data-theme="dark"]) .sim-roofline-cur,
+html:not([data-theme="dark"]) .cmd-prompt { color: #0284C7 !important; }
+html:not([data-theme="dark"]) .archival-metric {
+  background: rgba(251, 249, 244, 0.88) !important;
+  border-color: rgba(17, 19, 24, 0.14) !important;
+}
+html:not([data-theme="dark"]) .archival-metric-k,
+html:not([data-theme="dark"]) .sim-roofline-labels { color: #4B5262 !important; }
+html:not([data-theme="dark"]) .telemetry-bar-track { background: rgba(2, 132, 199, 0.18) !important; }
+html:not([data-theme="dark"]) .instrument-copy-btn {
+  background: #F4F1EA !important;
+  color: #111318 !important;
+  border-color: rgba(17, 19, 24, 0.22) !important;
+}
