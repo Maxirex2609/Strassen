@@ -1609,3 +1609,81 @@ html:not([data-theme="dark"]) .instrument-copy-btn {
   color: #111318 !important;
   border-color: rgba(17, 19, 24, 0.22) !important;
 }
+
+/* LIGHT MODE CREAM & WHITE HARDWARE CERTIFICATE MODAL */
+html:not([data-theme="dark"]) .cert-modal,
+html:not([data-theme="dark"]) .certificate-modal,
+html:not([data-theme="dark"]) .cert-card,
+html:not([data-theme="dark"]) .certificate-card,
+html:not([data-theme="dark"]) [role="dialog"] > div {
+  background: #F4F1EA !important;
+  color: #111318 !important;
+  border: 1px solid rgba(17, 19, 24, 0.16) !important;
+  box-shadow: 0 24px 60px rgba(17, 19, 24, 0.18) !important;
+}
+
+html:not([data-theme="dark"]) [role="dialog"] header,
+html:not([data-theme="dark"]) [role="dialog"] [class*="header"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="footer"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="quote"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="metric"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="stat"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="box"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="repo"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="target"] {
+  background: #FFFFFF !important;
+  color: #111318 !important;
+  border-color: rgba(17, 19, 24, 0.12) !important;
+}
+
+html:not([data-theme="dark"]) [role="dialog"] h1,
+html:not([data-theme="dark"]) [role="dialog"] h2,
+html:not([data-theme="dark"]) [role="dialog"] h3,
+html:not([data-theme="dark"]) [role="dialog"] p,
+html:not([data-theme="dark"]) [role="dialog"] strong,
+html:not([data-theme="dark"]) [role="dialog"] blockquote {
+  color: #111318 !important;
+}
+
+html:not([data-theme="dark"]) [role="dialog"] [class*="kicker"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="label"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="sub"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="muted"] {
+  color: #4B5262 !important;
+}
+
+/* Fix the 3 invisible white pills inside the certificate modal */
+html:not([data-theme="dark"]) [role="dialog"] [class*="pill"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="badge"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="tag"],
+html:not([data-theme="dark"]) [role="dialog"] [class*="chip"] {
+  background: #FFFFFF !important;
+  color: #111318 !important;
+  border: 1px solid rgba(17, 19, 24, 0.18) !important;
+}
+
+/* Fix low-contrast ggml-org/llama.cpp & Target Repo links in light mode */
+html:not([data-theme="dark"]) [role="dialog"] a,
+html:not([data-theme="dark"]) a[href*="github.com"] {
+  color: #0369A1 !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+html:not([data-theme="dark"]) [role="dialog"] a:hover,
+html:not([data-theme="dark"]) a[href*="github.com"]:hover {
+  color: #0284C7 !important;
+}
+
+/* Modal action buttons in light mode */
+html:not([data-theme="dark"]) [role="dialog"] button {
+  background: #FFFFFF !important;
+  color: #111318 !important;
+  border: 1px solid rgba(17, 19, 24, 0.18) !important;
+}
+html:not([data-theme="dark"]) [role="dialog"] button:last-of-type {
+  background: #0284C7 !important;
+  color: #FFFFFF !important;
+  border-color: #0284C7 !important;
+}
