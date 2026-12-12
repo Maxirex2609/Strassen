@@ -1943,39 +1943,14 @@ html[data-theme="dark"] .notebook-hover-popover li {
   color: #E5E7EB !important;
 }
 
-/* CENTER UNCROPPED ART PLATE IN HOVER MONOGRAPH */
-.notebook-hover-popover > div > div:first-child,
-.notebook-hover-popover [class*="art"],
-.notebook-hover-popover [class*="plate"],
-.notebook-hover-popover figure {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 18px !important;
-  background: #EFECE4 !important;
-  border-right: 1px solid rgba(17, 19, 24, 0.10) !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover > div > div:first-child,
-html[data-theme="dark"] .notebook-hover-popover [class*="art"],
-html[data-theme="dark"] .notebook-hover-popover [class*="plate"],
-html[data-theme="dark"] .notebook-hover-popover figure {
-  background: #07090C !important;
-  border-right-color: rgba(255, 255, 255, 0.08) !important;
-}
-
+/* RESTORE FULL-BLEED HOVER MONOGRAPH ART SCALING */
 .notebook-hover-popover img {
   display: block !important;
   width: 100% !important;
-  height: auto !important;
-  max-height: 410px !important;
-  object-fit: contain !important;
-  margin: auto 0 !important;
-  border-radius: 3px !important;
-  border: 1px solid rgba(17, 19, 24, 0.14) !important;
-}
-
-html[data-theme="dark"] .notebook-hover-popover img {
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
 }
